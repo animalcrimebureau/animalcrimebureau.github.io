@@ -220,7 +220,10 @@
     "followHeading": "Newsletter",
     "follow": "New publications by email",
     "subscribe": "Subscribe",
-    "supportDescription": "Animal Crime Bureau documents crimes against animals and measures how the law is applied against the standard the law itself names. To fund it or work with it, write to info@animalcrimebureau.org."
+    "supportDescription": "Animal Crime Bureau documents crimes against animals and measures how the law is applied against the standard the law itself names. To fund it or work with it, write to info@animalcrimebureau.org.",
+    "vacanciesHeading": "Vacancies",
+    "vacanciesLead": "Two part-time positions, about 10 hours a week, remote from anywhere. Applications close on 10 December 2026.",
+    "vacanciesDescription": "Animal Crime Bureau is recruiting a Legal Researcher and a Communications Officer. Part-time, remote from anywhere. Applications close on 10 December 2026."
   },
   "ar": {
     "langName": "العربية",
@@ -431,11 +434,15 @@
     "followHeading": "النشرة البريدية",
     "follow": "الإصدارات الجديدة بالبريد الإلكتروني",
     "subscribe": "اشترك",
-    "supportDescription": "توثّق Animal Crime Bureau الجرائم الواقعة على الحيوانات وتقيس تطبيق القانون بالمعيار الذي يحيل إليه القانون نفسه. لتمويلها أو العمل معها، يُرجى الكتابة إلى info@animalcrimebureau.org."
+    "supportDescription": "توثّق Animal Crime Bureau الجرائم الواقعة على الحيوانات وتقيس تطبيق القانون بالمعيار الذي يحيل إليه القانون نفسه. لتمويلها أو العمل معها، يُرجى الكتابة إلى info@animalcrimebureau.org.",
+    "vacanciesHeading": "الوظائف الشاغرة",
+    "vacanciesLead": "وظيفتان بدوام جزئي، نحو ١٠ ساعات في الأسبوع، والعمل عن بُعد من أي مكان. يُغلق باب التقديم في ١٠ ديسمبر ٢٠٢٦.",
+    "vacanciesDescription": "تعلن Animal Crime Bureau عن وظيفتين: باحث/ة قانوني/ة ومسؤول/ة التواصل، بدوام جزئي وعن بُعد من أي مكان. يُغلق باب التقديم في ١٠ ديسمبر ٢٠٢٦."
   },
   "subscribeUrl": "https://animalcrimebureau.substack.com/subscribe",
   "donateUrl": "https://www.gofundme.com/f/a-permanent-base-for-animal-crime-bureau-in-egypt",
   "googleSiteVerification": "",
+  "vacancies": true,
   "ledgerCorrections": [
     {
       "date": "2026-11-16",
