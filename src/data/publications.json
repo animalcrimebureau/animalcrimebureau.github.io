@@ -1,5 +1,22 @@
 [
   {
+    "slug": "field-note-2",
+    "ref": "ACB/FN/002",
+    "date": "2026-11",
+    "language": "en",
+    "url": "https://animalcrimebureau.substack.com/p/two-crabs-in-bardawil",
+    "title": "Two Crabs in Bardawil",
+    "subtitle": "Non-Native Crabs Under Egypt’s Lake Regulations",
+    "en": {
+      "series": "Field Note No. 2",
+      "date": "November 2026"
+    },
+    "ar": {
+      "series": "ملاحظة ميدانية رقم ٢",
+      "date": "نوفمبر ٢٠٢٦"
+    }
+  },
+  {
     "slug": "field-note-1",
     "ref": "ACB/FN/001",
     "date": "2026-11",
@@ -33,7 +50,11 @@
       "date": "أكتوبر ٢٠٢٦"
     },
     "files": [
-      { "lang": "en", "path": "/law-xray/ACB-WP2-Even-If-It-Knows-the-Way-Back.pdf", "pages": 18 }
+      {
+        "lang": "en",
+        "path": "/law-xray/ACB-WP2-Even-If-It-Knows-the-Way-Back.pdf",
+        "pages": 18
+      }
     ],
     "tool": "xray",
     "related": [
@@ -61,7 +82,11 @@
     "version": "1.0",
     "licence": "cc-by-4.0",
     "files": [
-      { "lang": "en", "path": "/publications/method-1/ACB-MET-001.pdf", "pages": 8 }
+      {
+        "lang": "en",
+        "path": "/publications/method-1/ACB-MET-001.pdf",
+        "pages": 8
+      }
     ]
   },
   {
@@ -83,8 +108,16 @@
       "subtitle": "قياس الإطار المصري لحيوانات الشارع على المعيار الذي أحال إليه قانون الدولة نفسه"
     },
     "files": [
-      { "lang": "en", "path": "/publications/investigation-report-1/ACB-2026-001-en.pdf", "pages": 18 },
-      { "lang": "ar", "path": "/publications/investigation-report-1/ACB-2026-001-ar.pdf", "pages": 22 }
+      {
+        "lang": "en",
+        "path": "/publications/investigation-report-1/ACB-2026-001-en.pdf",
+        "pages": 18
+      },
+      {
+        "lang": "ar",
+        "path": "/publications/investigation-report-1/ACB-2026-001-ar.pdf",
+        "pages": 22
+      }
     ],
     "related": [
       {
