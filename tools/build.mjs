@@ -377,9 +377,15 @@ ${group('prov', X.provisions, 'xr-prov')}
 </div>`;
 }
 
-// The vacancies page, while site.vacancies is true: the roles, what they need and how to apply.
+// The vacancies page. site.vacancies is "open" (the roles, what they need and how to apply,
+// with a footer link on every page), "closed" (the page stays, so links already shared still
+// land, but says no positions are open), or false (no page).
+const vacanciesOpen = site.vacancies === 'open';
 function vacanciesBody(lang) {
   const L = site[lang];
+  if (!vacanciesOpen) return `<div class="wrap"><h1 class="page-h">${L.vacanciesHeading}</h1>
+<p class="prose lead">${L.vacanciesClosed}</p>
+</div>`;
   return `<div class="wrap"><h1 class="page-h">${L.vacanciesHeading}</h1>
 <p class="prose lead">${L.vacanciesLead}</p>
 ${fragment('vacancies', lang)}
@@ -660,7 +666,7 @@ function layout(pg) {
 <header class="top"><a class="brand" href="${P.home(lang)}"><img src="/assets/img/acb-logo.svg" width="27" height="26" alt="">${brandName(lang)}</a><span class="top-end"><a class="top-cta${give}" href="${P.support(lang)}"${onSupport}>${askShort}</a>${langLink('')}</span></header>
 <header class="side"><a class="brand" href="${P.home(lang)}"><img src="/assets/img/acb-logo.svg" width="27" height="26" alt="">${brandName(lang)}</a>${langLink(' lang-side')}${sideNav(pg)}<a class="cta${give}" href="${P.support(lang)}"${onSupport}>${ask}${svg('next', 'go')}</a><div class="side-foot">${install}</div></header>
 <main id="main"${pg.cls ? ` class="${pg.cls}"` : ''}>${pg.noindex ? '' : `<p class="print-src">${latin(site.name, lang)}${dot(lang)}${latin(url, lang)}</p>`}${pg.body}${next}</main>
-<footer class="foot"><div class="wrap"><p class="foot-brand"${lang === 'ar' ? ' lang="en"' : ''}>${site.name}</p><p>${L.tagline}</p>${contact}<p class="foot-more"><a href="${P.support(lang)}">${ask}</a>${site.vacancies ? `<a href="${P.vacancies(lang)}">${L.vacanciesHeading}</a>` : ''}<a href="${site.subscribeUrl}" hreflang="en">${L.follow}</a><a href="${P.about(lang)}#privacy">${L.privacyHeading}</a><a href="${P.about(lang)}#accessibility">${L.accessHeading}</a></p><p class="foot-install">${install}</p></div></footer>
+<footer class="foot"><div class="wrap"><p class="foot-brand"${lang === 'ar' ? ' lang="en"' : ''}>${site.name}</p><p>${L.tagline}</p>${contact}<p class="foot-more"><a href="${P.support(lang)}">${ask}</a>${vacanciesOpen ? `<a href="${P.vacancies(lang)}">${L.vacanciesHeading}</a>` : ''}<a href="${site.subscribeUrl}" hreflang="en">${L.follow}</a><a href="${P.about(lang)}#privacy">${L.privacyHeading}</a><a href="${P.about(lang)}#accessibility">${L.accessHeading}</a></p><p class="foot-install">${install}</p></div></footer>
 </div>
 ${tabBar(pg)}
 </body></html>
@@ -1011,9 +1017,9 @@ export function pages() {
     if (site.vacancies) {
       out.push({
         key: 'vacancies', lang, section: 'vacancies', path: P.vacancies(lang), alt: P.vacancies(o), cls: 'vacancies',
-        peek: { title: L.vacanciesHeading, text: L.vacanciesLead },
-        title: titled(L.vacanciesHeading), description: strip(L.vacanciesDescription), body: vacanciesBody(lang),
-        card: { key: 'vacancies', title: L.vacanciesHeading, sub: L.vacanciesLead },
+        peek: { title: L.vacanciesHeading, text: vacanciesOpen ? L.vacanciesLead : L.vacanciesClosed },
+        title: titled(L.vacanciesHeading), description: strip(vacanciesOpen ? L.vacanciesDescription : L.vacanciesClosedDescription), body: vacanciesBody(lang),
+        card: { key: 'vacancies', title: L.vacanciesHeading, sub: vacanciesOpen ? L.vacanciesLead : L.vacanciesClosed },
         jsonld: [ORG, crumbs(lang, [home, [L.vacanciesHeading, P.vacancies(lang)]])],
       });
     }
