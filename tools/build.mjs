@@ -82,6 +82,10 @@ const DATA_CSV = '/data/acb-case-register.csv';
 const DATA_JSON = '/data/acb-case-register.json';
 // The Case Register's data may be reused by anyone, with credit to Animal Crime Bureau.
 const DATA_LICENCE = 'https://creativecommons.org/licenses/by/4.0/';
+// A DOI is written alone in the sources (10.12345/acb.wp.001) and shown as its address.
+const isDoi = s => /^10\.\d{4,9}\/[^\s"<>]+$/.test(s);
+const doiUrl = doi => `https://doi.org/${doi}`;
+const doiLine = (doi, lang) => `<p class="pub-extra pub-doi">${latin(`DOI <a href="${doiUrl(doi)}">${doiUrl(doi)}</a>`, lang)}</p>`;
 // The licences a publication may be issued under.
 const LICENCES = { 'cc-by-4.0': 'https://creativecommons.org/licenses/by/4.0/' };
 
@@ -422,7 +426,7 @@ ${fragment('register-intro', lang)}
 <h2 class="sec">${L.recordsHeading}</h2><ul class="records">${records.map(r => recordItem(r, lang)).join('')}</ul>
 ${fragment('register-method', lang)}
 <section aria-labelledby="report-h"><h2 class="sec" id="report-h">${L.reportHeading}</h2><p class="prose dashes-h">${fill(L.reportText, { email })}</p><ul class="dashes">${L.reportItems.map(x => `<li>${x}</li>`).join('')}</ul><p class="prose">${L.reportFiles}</p><p class="prose">${L.reportNote}</p></section>
-<h2 class="sec">${L.dataHeading}</h2><p class="prose">${L.dataText} ${files}</p><p class="prose">${L.dataLicence}</p>
+<h2 class="sec">${L.dataHeading}</h2><p class="prose">${L.dataText} ${files}</p><p class="prose">${L.dataLicence}</p>${site.registerDoi ? doiLine(site.registerDoi, lang) : ''}
 <p class="updated">${L.registerUpdated}</p>
 </div>`;
 }
@@ -478,11 +482,13 @@ function publicationBody(p, lang) {
   const fix = amendments(p.corrections, L.publicationCorrections, lang);
   const arabic = lang === 'ar' && inArabic(p);
   const full = `${p.title}: ${p.subtitle}`;
+  // Once a publication has a DOI, its citation leads to it.
+  const at = p.doi ? doiUrl(p.doi) : null;
   const citation = lang === 'ar'
     ? (arabic
-      ? `${latin(site.name, lang)}، ${p.ar.title}: ${p.ar.subtitle}، ${t.series}، ${ref(p.ref, lang)}، ${t.date}. ${latin(ORIGIN + P.publication(lang, p), lang)}`
-      : `${latin(site.name, lang)}، ${latin(full, lang)}، ${t.series}، ${ref(p.ref, lang)}، ${t.date} (${L.inEnglish}). ${latin(p.url, lang)}`)
-    : `${site.name}, ${full}, ${t.series}, ${ref(p.ref, lang)}, ${t.date}. ${p.url}`;
+      ? `${latin(site.name, lang)}، ${p.ar.title}: ${p.ar.subtitle}، ${t.series}، ${ref(p.ref, lang)}، ${t.date}. ${latin(at || ORIGIN + P.publication(lang, p), lang)}`
+      : `${latin(site.name, lang)}، ${latin(full, lang)}، ${t.series}، ${ref(p.ref, lang)}، ${t.date} (${L.inEnglish}). ${latin(at || p.url, lang)}`)
+    : `${site.name}, ${full}, ${t.series}, ${ref(p.ref, lang)}, ${t.date}. ${at || p.url}`;
   // The document itself is read from this site, in the page's language where it was issued in it; Substack carries the web edition.
   const own = fileOf(p, lang) || fileOf(p, 'en');
   const english = lang === 'ar' ? ` <span class="btn-note">(${L.inEnglish})</span>` : '';
@@ -494,7 +500,7 @@ function publicationBody(p, lang) {
 ${back(P.publications(lang), L.publicationsHeading)}
 <article class="pub-page" aria-labelledby="h-pub"><p class="series">${seriesLine(p, lang)}</p><h1 class="pub-h" id="h-pub">${pubTitle(p, lang)}</h1><p class="pub-lead">${pubSubtitle(p, lang)}</p>${fix.note}
 ${cta}
-${pubExtra(p, lang)}${p.licence ? `<p class="pub-extra">${L.pubLicence}</p>` : ''}
+${pubExtra(p, lang)}${p.licence ? `<p class="pub-extra">${L.pubLicence}</p>` : ''}${p.doi ? doiLine(p.doi, lang) : ''}
 ${rel ? `<h2 class="sec">${L.onSite}</h2><ul class="plain rel">${rel}</ul>` : ''}${fix.block}</article>
 ${citeBlock(L.citePublication, citation, lang)}
 </div>`;
@@ -701,7 +707,9 @@ function validate() {
     need(!p.ar?.title || (inArabic(p) && p.ar.subtitle?.trim()), `${where}: an Arabic title goes with an Arabic file and an Arabic subtitle`);
     need(!p.licence || LICENCES[p.licence], `${where}: licence "${p.licence}" is not one the build knows`);
     need(!p.tool || p.tool === 'xray', `${where}: tool "${p.tool}" is not one the build knows`);
+    need(!p.doi || isDoi(p.doi), `${where}: "doi" should be the DOI alone, such as 10.12345/acb.wp.001`);
   }
+  need(!site.registerDoi || isDoi(site.registerDoi), 'site.json: "registerDoi" should be the DOI alone, such as 10.12345/acb.register');
   need(pubBySlug[XRAY_PAPER] && fileOf(pubBySlug[XRAY_PAPER], 'en'), `publications.json: Law X-ray needs "${XRAY_PAPER}" and its English file`);
   // Law X-ray may only mark what the published method finds: every mark is found again from the words.
   const letters = w => w.replace(/[\u064B-\u0652\u0670\u0640]/g, '').replace(/[إأآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي')
@@ -901,6 +909,7 @@ export function pages() {
           '@type': 'Dataset', name: strip(L.registerHeading), description: L.registerDescription, url: ORIGIN + P.register(lang),
           creator: ORG_REF, publisher: ORG_REF, inLanguage: ['en', 'ar'], spatialCoverage: { '@type': 'Place', name: 'Egypt' },
           license: DATA_LICENCE, isAccessibleForFree: true,
+          ...(site.registerDoi ? { identifier: { '@type': 'PropertyValue', propertyID: 'DOI', value: site.registerDoi }, sameAs: doiUrl(site.registerDoi) } : {}),
           distribution: [
             { '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: ORIGIN + DATA_CSV },
             { '@type': 'DataDownload', encodingFormat: 'application/json', contentUrl: ORIGIN + DATA_JSON },
@@ -942,6 +951,7 @@ export function pages() {
         ['citation_technical_report_institution', site.name], ['citation_technical_report_number', p.ref],
         ['citation_language', file ? file.lang : p.language], ['citation_fulltext_html_url', p.url], ['citation_abstract_html_url', ORIGIN + path],
         ...(file ? [['citation_pdf_url', ORIGIN + file.path]] : []),
+        ...(p.doi ? [['citation_doi', p.doi]] : []),
       ].map(([n, c]) => `<meta name="${n}" content="${esc(c)}">`).join('');
       out.push({
         key: `publication:${p.slug}`, lang, section: 'publications', path, alt: P.publication(o, p), cls: 'pub-detail', ogType: 'article',
@@ -954,6 +964,7 @@ export function pages() {
             '@type': 'Report', name: full, headline: title, alternativeHeadline: subtitle, reportNumber: p.ref, datePublished: p.date,
             inLanguage: (p.files || []).length ? p.files.map(f => f.lang) : p.language, url: p.url, mainEntityOfPage: ORIGIN + path, author: ORG_REF, publisher: ORG_REF,
             ...(p.licence ? { license: LICENCES[p.licence] } : {}),
+            ...(p.doi ? { identifier: { '@type': 'PropertyValue', propertyID: 'DOI', value: p.doi }, sameAs: doiUrl(p.doi) } : {}),
             ...((p.files || []).length ? { encoding: p.files.map(f => ({ '@type': 'MediaObject', contentUrl: ORIGIN + f.path, encodingFormat: 'application/pdf', inLanguage: f.lang })) } : {}),
           },
           crumbs(lang, [home, [L.nav.publications, P.publications(lang)], [title, path]]),
