@@ -180,6 +180,14 @@ try {
   await page.goto(`${base}/ar/about/`, { waitUntil: 'networkidle' });
   check(await page.$eval('.about-body .nm', el => getComputedStyle(el).whiteSpace === 'nowrap'), 'arabic: the English name is kept on one line');
 
+  // A publication with a summary of its own shows it, in the page's language where it was issued in it and
+  // otherwise in English, marked as English; a publication without one shows none.
+  const summary = async path => (await page.goto(base + path, { waitUntil: 'networkidle' }), page.$$eval('#summary + .pub-sum', s => s.map(x => [x.lang, x.querySelectorAll('p').length])));
+  check(JSON.stringify(await summary('/publications/investigation-report-1/')) === '[["",3]]'
+    && JSON.stringify(await summary('/ar/publications/investigation-report-1/')) === '[["",3]]'
+    && JSON.stringify(await summary('/ar/publications/working-paper-2/')) === '[["en",6]]'
+    && JSON.stringify(await summary('/publications/working-paper-1/')) === '[]', 'publication: its own summary is shown where it has one');
+
   await page.goto(`${base}/law/29-2023/1/`, { waitUntil: 'networkidle' });
   const shares = await page.$$eval('.cmap-list a', rows => rows.map(r => {
     const fill = r.querySelector('.bar i');

@@ -43,7 +43,15 @@
     "subtitle": "How the Dangerous Animal Traveled Through Arab Law",
     "en": {
       "series": "Working Paper No. 2",
-      "date": "October 2026"
+      "date": "October 2026",
+      "summary": [
+        "Egyptian law calls one kind of animal “abandoned” and then defines it without any mention of abandonment. We followed that clue through four Arab laws on keeping dangerous animals: the United Arab Emirates in 2016, Qatar in 2019, Egypt in 2023 and Bahrain in 2026.",
+        "Using a method we call statutory attribution, we measured how much text the four laws share, dividing each into nine comparable provisions and counting the five-word sequences that appear word for word in an earlier law.",
+        "Qatar’s law, drafted separately, shares about 1 percent with each of the others, and that figure is our baseline. Egypt’s law shares 9 percent of its measured text with the Emirati law, and 22 percent of its definitions. Six of its eleven definitions contain Emirati text, and two are taken word for word. Among them are the definitions of the stray and the abandoned animal, on which Egypt’s response to street animals rests. Bahrain’s law shares 20 percent of its measured text with the Emirati law. For one provision, the duty to report a dangerous animal, Bahrain followed Egypt’s wording rather than the Emirati original. The text traveled from the Emirates to Egypt and Bahrain, and at least one provision traveled from Egypt to Bahrain.",
+        "The category these laws share is older than any of them. The 1900 London Convention, signed by the European colonial powers but never brought into force, set out to protect the wild animals it judged useful to people or harmless, and listed others as harmful, to be reduced in number. Seven of its ten harmful groups appear in Egypt’s 2023 list. Three animals it listed for protection because of their rarity, the gorilla, the chimpanzee and the wild ass, now appear on the same Egyptian list as three breeds of dog.",
+        "The laws answer the dangerous animal with a license. Under the Emirati, Egyptian and Bahraini laws, zoos, animal parks and circuses may be licensed to keep, breed and trade these animals. Egypt’s 2025 regulation follows the Emirati regulation of 2019 closely, but differs in two places. It leaves out the Emirati register of where each animal came from, and it narrows the Emirati way back for a seized animal, rehabilitation and return to its natural environment, to native animals surrendered in a transitional period.",
+        "Each of the four lists can be revised by the responsible ministry, as Egypt’s was in 2025, so these findings bear on the next revision."
+      ]
     },
     "ar": {
       "series": "ورقة العمل رقم ٢",
@@ -99,13 +107,23 @@
     "subtitle": "Egypt’s Framework for Street Animals Measured Against the Standard Its Own Law Names",
     "en": {
       "series": "Investigation Report No. 1",
-      "date": "September 2026"
+      "date": "September 2026",
+      "summary": [
+        "Article 23 of Law 29/2023 provides that the competent authority takes, within the state’s available capacities and in coordination with the relevant bodies, the measures and procedures necessary to counter stray or abandoned animals posing a danger to humans or to animals, having regard to the standards and recommendations of the World Organisation for Animal Health and of other specialised international organisations.",
+        "WOAH is the only body named. Egypt is one of WOAH’s founding members, and WOAH’s standard on this subject is Chapter 7.7 of the Terrestrial Animal Health Code, adopted in 2009 and revised in 2022. Article 11 of the Executive Regulations, No. 1731 of 2025, assigns the construction of a national framework on this subject to a named committee, on the same reference, and names the enumeration of stray dogs within the tasks it lists for that committee. The content of that reference is set out at Part I, and the Egyptian framework is measured against it at Parts II to IV.",
+        "A direction to have regard to a standard is not a direction to comply with it, and this report asserts no breach of international obligation. What it asserts is narrower. A direction to have regard to a standard cannot be performed in respect of a stage of that standard that has not been carried out and of which no published record exists."
+      ]
     },
     "ar": {
       "series": "تقرير التحقيق رقم ١",
       "date": "سبتمبر ٢٠٢٦",
       "title": "«في حدود إمكانيات الدولة المتاحة»",
-      "subtitle": "قياس الإطار المصري لحيوانات الشارع على المعيار الذي أحال إليه قانون الدولة نفسه"
+      "subtitle": "قياس الإطار المصري لحيوانات الشارع على المعيار الذي أحال إليه قانون الدولة نفسه",
+      "summary": [
+        "تنص المادة ٢٣ من القانون رقم ٢٩ لسنة ٢٠٢٣ على أن «تتخذ السلطة المختصة في حدود إمكانيات الدولة المتاحة وبالتنسيق مع الجهات المعنية التدابير والإجراءات اللازمة لمجابهة الحيوانات الضالة أو المتروكة التي تشكل خطرًا على الإنسان أو الحيوان، وذلك بمراعاة معايير وتوصيات المنظمة العالمية للصحة الحيوانية وغيرها من المنظمات الدولية المتخصصة».",
+        "والمنظمة هي الجهة الوحيدة المسماة في النص. ومصر من الدول المؤسسة لها، ومعيارها في هذا الموضوع هو الفصل 7.7 من المدونة، المعتمد سنة ٢٠٠٩ والمنقح سنة ٢٠٢٢. وتسند المادة ١١ من اللائحة التنفيذية رقم ١٧٣١ لسنة ٢٠٢٥ وضع إطار وطني في الموضوع ذاته إلى لجنة مسماة، على المرجع ذاته، وتذكر حصر الكلاب الضالة ضمن ما تعدده من اختصاصات تلك اللجنة. ومضمون هذا المرجع مبين في الجزء الأول، ويقاس عليه الإطار المصري في الأجزاء من الثاني إلى الرابع.",
+        "والأمر بمراعاة معيار ليس أمرًا بالامتثال له، ولا يقرر هذا التقرير إخلالًا بالتزام دولي. وما يقرره أضيق من ذلك: أن الأمر بمراعاة معيار لا يتصور أداؤه في شأن مرحلة من مراحل ذلك المعيار لم تُنفذ ولا يوجد عنها سجل منشور."
+      ]
     },
     "files": [
       {

@@ -104,6 +104,15 @@ post's image to, and its text stays clear of what Substack's link previews cut
 off. Upload it in the post's settings as its social preview image; it is not
 shown in the post itself.
 
+**Give a publication its summary.** If a publication has a Summary or
+Abstract section of its own, copy it into `summary` under `en` in
+`src/data/publications.json`, one paragraph per item, word for word, leaving out
+footnote numbers; for an Arabic edition, copy its own summary into `summary`
+under `ar`. The page shows it under the button that opens the publication and
+gives it to search engines as the abstract. The Arabic page of a publication
+issued in English shows the English summary, marked as English. A publication
+without a summary of its own gets none: never write one for it.
+
 **Give a publication its DOI.** Once a DOI is registered for a publication, add
 it to the publication in `src/data/publications.json` as `"doi"`, the DOI alone
 (`10.12345/acb.wp.001`, not its address), and build. The publication's page then
@@ -128,9 +137,11 @@ say.
 **The donation campaign.** While a campaign is live, its full address is in
 `donateUrl` in `src/data/site.json`. The Support page then has a Donate section
 after Fund or partner: what the donations are for, what they cover
-(`donateItems`) and who collects them (`donateHow`), in both languages, and a
-plain link to the campaign. Take that wording from the campaign's own page, and
-change it when the campaign changes. The link loads nothing from another site.
+(`donateItems`) and where the spending is reported (`donateHow`), in both
+languages, and a plain link to the campaign. Take that wording from the
+campaign's own page, and change it when the campaign changes. The section says
+what the funds are for and where their use is reported, and nothing about how
+they reach Animal Crime Bureau or who handles them. The link loads nothing from another site.
 Every page names Support in small type above the mark, whether or not a
 campaign is live. When the campaign closes, empty `donateUrl`: the Donate
 section goes.
