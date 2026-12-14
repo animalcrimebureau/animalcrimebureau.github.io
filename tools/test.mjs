@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 // Opens the built site in a browser and uses it as a reader would: the ledger
-// on the home page, the copy map, Law X-ray, a publication's files, the way to
-// donate, the way from page to page, old record links, copying a citation, the
-// index of definitions, reading offline, installing, the tab bar on a phone,
-// narrow screens and print.
+// on the home page and its folded corrections, the copy map, Law X-ray, a
+// publication's files, the way to fund or donate, the way from page to page, old
+// record links, copying a citation, reading offline, installing, the masthead on
+// a phone, narrow screens and print.
 // It also checks that no page fetches anything from another site, that the site
 // sets no cookie and keeps nothing in the browser but its saved pages and, when
 // axe-core is installed, that every page meets WCAG 2.2 AA.
@@ -107,16 +107,25 @@ try {
     `home: the fines are drawn on one scale (${fines.map(f => (f === null ? '-' : f.toFixed(3))).join(', ')})`);
   check(await page.$$eval('.pk', buttons => buttons.every(b => b.querySelector('.pk-pen')?.textContent.trim() && b.querySelector('.pk-prov')?.textContent.trim())),
     'home: each category states its penalty with the provision that sets it');
+  // The ledger's dated corrections are folded under the line that says when it was amended.
+  if ((site.ledgerCorrections || []).length) {
+    const closed = await page.$eval('#corr', d => !d.open);
+    await page.click('#corr summary');
+    const shown = await page.$eval('#corr', d => d.open && d.querySelectorAll('.corr-list li').length);
+    check(closed && shown === site.ledgerCorrections.length, 'home: the ledger\'s corrections open from the line that dates them');
+  }
 
   await page.goto(`${base}/support/`, { waitUntil: 'networkidle' });
-  check(await page.$eval('.side .cta', a => a.getAttribute('aria-current') === 'page'), 'support: the sidebar marks the page');
-  check(await page.$eval('#ask-h ~ p .btn', a => a.href.startsWith('mailto:info@animalcrimebureau.org?subject=')), 'support: the button opens an email to Animal Crime Bureau');
-  // While a campaign is live, every page says Donate on the way to the Support page, whose button leads to the campaign.
-  if (site.donateUrl) {
-    for (const [path, lang] of [['/support/', 'en'], ['/ar/support/', 'ar']]) {
-      await page.goto(base + path, { waitUntil: 'networkidle' });
-      check(await page.$eval('#donate-h ~ p .btn', (a, url) => a.href === url, site.donateUrl).catch(() => false), `support: the Donate button leads to the campaign on ${path}`);
-      check(await page.$eval('.side .cta', (a, label) => a.textContent.trim() === label, site[lang].donate), `support: the sidebar says ${site.en.donate} on ${path}`);
+  check(await page.$eval('.util a[href="/support/"]', a => a.getAttribute('aria-current') === 'page'), 'support: the masthead marks the page');
+  check(await page.$eval('#ask-h ~ p a[href^="mailto:"]', a => a.href.startsWith('mailto:info@animalcrimebureau.org?subject=')), 'support: the address opens an email to Animal Crime Bureau');
+  // Every page names Support quietly, as a word; the Support page asks for funding and partnership first,
+  // and while a campaign is live it then links to it.
+  for (const [path, lang] of [['/support/', 'en'], ['/ar/support/', 'ar']]) {
+    await page.goto(base + path, { waitUntil: 'networkidle' });
+    check(await page.$eval('.util a[aria-current]', (a, label) => a.textContent.trim() === label, site[lang].nav.support), `support: the masthead says ${site[lang].nav.support} on ${path}`);
+    if (site.donateUrl) {
+      check(await page.$eval('#donate-h ~ .ask-go a', (a, url) => a.href === url, site.donateUrl).catch(() => false), `support: the campaign is linked on ${path}`);
+      check(await page.evaluate(() => Boolean(document.getElementById('ask-h').compareDocumentPosition(document.getElementById('donate-h')) & Node.DOCUMENT_POSITION_FOLLOWING)), `support: funding and partnership come before donations on ${path}`);
     }
   }
   // Page by page, the home page leads to the Support page, which ends the way, and no page comes round twice.
@@ -158,7 +167,8 @@ try {
   check(copied === shown, 'record: the citation button copies the citation');
   await page.emulateMedia({ media: 'print' });
   check(await page.$eval('.print-src', el => getComputedStyle(el).display !== 'none' && el.textContent.includes('/register/ACB-2026-001/')), 'print: a printed record carries its address');
-  check(!(await page.isVisible('.side')) && !(await page.isVisible('.acts')), 'print: the navigation and buttons are left out');
+  check(!(await page.isVisible('.nav')) && !(await page.isVisible('.util')) && !(await page.isVisible('.acts')), 'print: the navigation and buttons are left out');
+  check(await page.isVisible('.mast .mark-img'), 'print: the masthead prints as a letterhead');
   await page.emulateMedia({ media: 'screen' });
 
   await page.goto(`${base}/law/29-2023/1/`, { waitUntil: 'networkidle' });
@@ -170,18 +180,13 @@ try {
   check(shares.length === 11 && shares.every((v, i) => Math.abs(v - expected[i]) < 0.01), 'article: the copy map draws the measurement in the notes');
   await page.click('.cmap-list a[href="#c5"]');
   check(await page.waitForFunction(() => location.hash === '#c5').then(() => true, () => false), 'article: a row of the copy map opens its definition');
-  for (const id of ['c0', 'c3', 'c5', 'c8']) {
-    await page.click(`.side-nav .terms a[href="#${id}"]`);
-    const marked = await page.waitForFunction(want => document.querySelector('.side-nav .terms a.on')?.hash === want, `#${id}`, { timeout: 4000 }).then(() => true, () => false);
-    check(marked, `article: the index marks the definition being read (${id})`);
-  }
 
   // Law X-ray: every definition and provision, the words two laws share, and the choice of law to compare.
   const xray = JSON.parse(readFileSync(join(ROOT, 'src/data/xray.json'), 'utf8'));
   const underlined = () => page.$$eval('#xr-d_5 .xr-cmp:not([hidden]) .xr-txt', texts => texts.map(t => [...t.querySelectorAll('.sh')].reduce((n, x) => n + x.textContent.trim().split(/\s+/).length, 0)));
   await page.goto(`${base}/law-xray/`, { waitUntil: 'networkidle' });
   check(await page.$$eval('.xr', items => items.length) === xray.items.length, `tool: Law X-ray lists its ${xray.items.length} definitions and provisions`);
-  check(await page.$eval('.side-nav a[aria-current="page"]', a => new URL(a.href).pathname === '/law-xray/'), 'tool: the sidebar marks Law X-ray under the law');
+  check(await page.$eval('.nav a[aria-current]', a => new URL(a.href).pathname === '/law/'), 'tool: the masthead marks Law X-ray as part of the law');
   await page.click('#xr-d_5 summary');
   const uae = xray.items.find(it => it.id === 'd_5').uae;
   check(JSON.stringify(await underlined()) === JSON.stringify([uae.eg_marks.length, uae.marks.length]), `tool: the shared words of a definition are underlined in both laws (${uae.eg_marks.length} and ${uae.marks.length})`);
@@ -237,35 +242,16 @@ try {
   await page.tap('#pk-3');
   check(await open(page) === '0001', 'phone: tapping another closes the first');
   check(await page.$eval('#pk-3', b => { const r = b.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }), 'phone: the opened category stays on screen');
-  check(await page.$eval('.tabs', t => Math.abs(t.getBoundingClientRect().bottom - innerHeight) < 1), 'phone: the tab bar sits at the bottom of the screen');
-  if (site.donateUrl) {
-    for (const [path, lang] of [['/support/', 'en'], ['/ar/support/', 'ar']]) {
-      await page.goto(base + path, { waitUntil: 'networkidle' });
-      const shown = await page.$eval('#donate-h ~ p .btn', b => b.getBoundingClientRect().bottom <= document.querySelector('.tabs').getBoundingClientRect().top).catch(() => false);
-      const said = await page.$eval('.top-cta', (a, label) => a.textContent.trim() === label, site[lang].donate);
-      check(shown && said, `phone: the top bar says ${site.en.donate} and the Donate button shows without scrolling on ${path}`);
-    }
+  // The sections stay in view as words in one row under the mark, in both languages, and nothing is
+  // fixed over the page, so focus is never hidden under a bar (WCAG 2.4.11).
+  for (const path of ['/', '/ar/']) {
+    await page.goto(base + path, { waitUntil: 'networkidle' });
+    const rows = await page.$$eval('.nav a', links => new Set(links.map(a => Math.round(a.getBoundingClientRect().top))).size);
+    const fixed = await page.$$eval('body *', els => els.filter(el => ['fixed', 'sticky'].includes(getComputedStyle(el).position)).length);
+    const top = await page.$eval('.util a[href$="/support/"]', a => a.getBoundingClientRect().bottom <= innerHeight);
+    check(rows === 1 && !fixed && top, `phone: the sections fit one row, Support shows at the top and nothing covers the page on ${path}`);
   }
   await sideways(phone, 390);
-  // WCAG 2.4.11: moving through a page with the keyboard never leaves focus under the bars at the top and bottom.
-  // Reduced motion makes the browser scroll at once, so where focus lands can be measured straight away.
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  for (const path of ['/', '/law/29-2023/1/', '/law-xray/', '/ar/support/']) {
-    await page.goto(base + path, { waitUntil: 'networkidle' });
-    let hidden = 0;
-    for (let i = 0; i < 40; i++) {
-      await page.keyboard.press('Tab');
-      hidden += await page.evaluate(() => {
-        const el = document.activeElement;
-        if (!el || el === document.body || el.closest('.top, .tabs, .skip')) return 0;
-        const r = el.getBoundingClientRect();
-        const top = document.querySelector('.top').getBoundingClientRect().bottom;
-        const bottom = document.querySelector('.tabs').getBoundingClientRect().top;
-        return r.bottom <= top || r.top >= bottom ? 1 : 0;
-      });
-    }
-    check(!hidden, `phone: focus is never hidden under the bars on ${path}`);
-  }
 
   await phone.close();
 

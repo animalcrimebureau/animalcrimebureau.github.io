@@ -117,13 +117,14 @@ from the words its red line marks, so a bar never draws what the text does not
 say.
 
 **The donation campaign.** While a campaign is live, its full address is in
-`donateUrl` in `src/data/site.json`. Every page then says Donate on the way to
-the Support page, which opens with the Donate button, what the donations cover
-(`donateItems`) and who collects them (`donateHow`), in both languages. Take
-that wording from the campaign's own page, and change it when the campaign
-changes. The button is a plain link, so the pages still load nothing from
-another site. When the campaign closes, empty `donateUrl`: the button goes and
-the pages say Support this work again.
+`donateUrl` in `src/data/site.json`. The Support page then has a Donate section
+after Fund or partner: what the donations are for, what they cover
+(`donateItems`) and who collects them (`donateHow`), in both languages, and a
+plain link to the campaign. Take that wording from the campaign's own page, and
+change it when the campaign changes. The link loads nothing from another site.
+Every page names Support in small type above the mark, whether or not a
+campaign is live. When the campaign closes, empty `donateUrl`: the Donate
+section goes.
 
 **Search engines.** The site is registered in Google Search Console, verified
 through the domain's DNS, and in Bing Webmaster Tools, imported from Google.
@@ -161,9 +162,9 @@ home ledger is recorded the same way, in `ledgerCorrections` in
 Every page ends on one page that carries the story on: the law, what happens
 under it in the Case Register, what Animal Crime Bureau published, and how to
 support the work. The order is `nextKey` in `tools/build.mjs`. The Support page,
-the button at the foot of the sidebar and the one in the phone's top bar
-are how a funder reaches Animal Crime Bureau; the footer also links to email
-subscription on Substack. The Case Register page says how to bring an incident
+named above the mark on every page and in the footer, is how a funder reaches
+Animal Crime Bureau: it asks for funding and partnership first, by email. The
+footer also links to email subscription on Substack. The Case Register page says how to bring an incident
 to Animal Crime Bureau, in the terms of the register itself: change that text
 only with the register's method.
 
@@ -215,6 +216,10 @@ self.addEventListener('activate', event => event.waitUntil(
 
 ## Conventions
 
+- Every page opens on the masthead: Animal Crime Bureau's mark at the size it
+  was drawn to be read at, its name, and the line that says what it does. The
+  sections are words in one row; icons appear only where they do something
+  (open, go back, copy, share, leave the site). Nothing is fixed over the page.
 - Red marks only Animal Crime Bureau's measurement.
 - Every legal statement cites the published text of the law.
 - Record numbers are never changed or reused.
