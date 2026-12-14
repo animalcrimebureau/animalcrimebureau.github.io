@@ -29,7 +29,6 @@ html{scroll-padding-top:1.25rem}
 a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-decoration-color:var(--line-2);text-underline-offset:.24em}
 a:hover{text-decoration-color:currentColor}
 a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-::selection{background:#F3E4E4}
 img{max-width:100%;height:auto;display:block}
 p{margin:0 0 1rem}
 h1,h2,h3,h4{font-weight:500;margin:0;text-wrap:balance}
@@ -67,8 +66,10 @@ main{flex:1 0 auto;container:main / inline-size;padding-block:2.5rem 4.5rem}
 .mark-txt{display:flex;flex-direction:column;min-width:0;padding-top:1px}
 .mark-name{font-size:1.125rem;font-weight:600;line-height:1.25;letter-spacing:-.012em}
 html[lang="ar"] .mark-name{font-family:"Public Sans",system-ui,sans-serif}
-.mark-tag{margin-top:.25rem;font-size:.875rem;line-height:1.45;color:var(--ink-2);max-width:19rem}
+.mark-tag{margin-top:.25rem;font-size:.875rem;line-height:1.45;color:var(--ink-2);max-width:19rem;text-wrap:balance}
 html[lang="ar"] .mark-tag{font-size:.9375rem;line-height:1.6}
+.nm{white-space:nowrap}
+html[lang="ar"] :is(.util,.updated,.act,.ledger-note,.pk-pen,.pk-prov,.pp-k,.pp-f dt,.latest-label,.rec-ev,.amended,.series,.arts-h,.law-no,.gaz,.cmap-s,.cmap-val,.xr-start,.xr-pick,.xr-pick button,.xr-lab,.xr-stats,.xr-none,.xr-src,.next-k){font-size:.9375rem}
 .mark:hover .mark-name{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.24em}
 /* The sections. The underline of the one a page belongs to sits on the masthead's rule. */
 .nav{grid-area:nav;margin-top:.85rem}
@@ -80,6 +81,8 @@ html[lang="ar"] .mark-tag{font-size:.9375rem;line-height:1.6}
   .mark-img{width:48px}
   .mark-name{font-size:1.0625rem}
   .nav ul{column-gap:1rem}
+  html[lang="en"] .nav ul{column-gap:.75rem}
+  html[lang="en"] .nav a{font-size:.875rem}
 }
 @media (min-width:64rem){
   .mast-in{padding-top:.7rem;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"id util" "id nav";column-gap:2.5rem}
@@ -102,6 +105,7 @@ html[lang="ar"] .mark-tag{font-size:.9375rem;line-height:1.6}
 .page-h{font-size:1.875rem;line-height:1.2;letter-spacing:-.015em;margin:0 0 1.5rem}
 .sec{font-size:1.25rem;line-height:1.35;margin:3rem 0 1rem}
 .updated{font-size:.875rem;color:var(--ink-2);margin-top:2.5rem}
+.updated time{white-space:nowrap}
 .sh{text-decoration:underline;text-decoration-color:var(--red);text-decoration-thickness:1.5px;text-underline-offset:.45em;text-decoration-skip-ink:none}
 .back{display:inline-flex;align-items:center;gap:.3rem;margin:0 0 1.75rem;margin-inline-start:-.2rem;color:var(--ink-2);font-size:.9375rem;line-height:1.3;text-decoration:none}
 .back:hover{color:var(--ink)}
@@ -148,20 +152,17 @@ html:not(.js) .pk{cursor:default}
 .pk-txt{flex:1 1 auto;min-width:0}
 .pk-t{display:block;font-size:1.125rem;font-weight:500;line-height:1.4}
 /* Bars: ink for an amount a law names, red for what Animal Crime Bureau measured. An amount too small
-   to see on the scale is drawn as a hairline. Unless the reader asks for less motion, a bar draws in once. */
+   to see on the scale is drawn as a hairline. */
 .bar{display:block;height:6px;background:var(--line)}
-.bar i{display:block;height:100%;width:max(2px,calc(var(--v) * 100%));background:var(--ink);transform-origin:left center}
-html[dir="rtl"] .bar i{transform-origin:right center}
+.bar i{display:block;height:100%;width:max(2px,calc(var(--v) * 100%));background:var(--ink)}
 .bar-m i{background:var(--red)}
-@media (prefers-reduced-motion:no-preference){.bar i{animation:draw .7s cubic-bezier(.2,.7,.2,1) both}}
-@keyframes draw{from{transform:scaleX(0)}}
 .pk .bar{margin-top:.55rem}
 .pk-pen{display:block;margin-top:.4rem;font-size:.875rem;line-height:1.5;color:var(--ink-2);font-variant-numeric:tabular-nums}
 .pk-prov{display:block;margin-top:.2rem;font-size:.8125rem;line-height:1.45;color:var(--ink-3)}
 .chev{width:20px;height:20px;fill:none;stroke:var(--ink-2);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s ease}
 html:not(.js) .pk .chev{display:none}
 .pk[aria-expanded="true"] .chev{transform:rotate(180deg)}
-.pp{margin:1rem 0 1.25rem;padding:.1rem 0 .25rem;padding-inline-start:1rem;border-inline-start:2px solid var(--red)}
+.pp{margin:1rem 0 1.25rem;padding:.1rem 0 .25rem;padding-inline-start:1rem;border-inline-start:2px solid var(--line)}
 .pp-k{margin:0 0 .15rem;font-size:.8125rem;color:var(--ink-2)}
 .pp-act{margin:0 0 1.25rem;font-size:1.3125rem;line-height:1.45;letter-spacing:-.005em}
 .pp-f{display:grid;grid-template-columns:minmax(6.5rem,auto) minmax(0,1fr);gap:.6rem 1.25rem;margin:0}
@@ -208,7 +209,7 @@ html[dir="rtl"] .rec-no{text-align:right}
 .ar-line{display:block;font-family:var(--law);font-size:1.15rem;line-height:1.9;margin-top:.15rem;text-align:left}
 .scale{list-style:none;color:var(--ink-3)}
 .scale li{margin:0 0 .15rem}
-.scale .on{color:var(--red);text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:.35em}
+.scale .on{color:var(--red);font-weight:500}
 .grades{list-style:none}
 .grades li{display:grid;grid-template-columns:1.75rem minmax(0,1fr);margin:0 0 .85rem}
 .amended{margin:-.5rem 0 1.25rem;font-size:.875rem}
@@ -239,12 +240,8 @@ html[dir="rtl"] .rec-no{text-align:right}
 .rel li{margin:0 0 .5rem}
 
 /* About and the pages without a section */
-.about-grid{display:grid;gap:2.25rem}
-.about-grid > *{margin:0}
 .lead{font-size:1.25rem;line-height:1.5}
-.about-body .sec:first-of-type{margin-top:2rem}
-.std{list-style:none;border-top:1px solid var(--line)}
-.std li{padding:.8rem 0;border-bottom:1px solid var(--line)}
+.about-body .lead{margin-bottom:1.25rem}
 
 /* Law library */
 .laws{list-style:none;border-top:1px solid var(--line)}
@@ -361,10 +358,11 @@ html[lang="en"] .law-ar{text-align:left}
 .ask p:last-child{margin-bottom:0}
 .ask-go{margin-top:1.1rem;font-weight:500}
 .dashes-h{margin-bottom:.4rem}
-.dashes{list-style:none;margin:0 0 1.1rem;padding:0}
-.dashes li{position:relative;padding-inline-start:1.1rem;margin:0 0 .3rem}
-.dashes li::before{content:"";position:absolute;inset-inline-start:0;top:.82em;width:.45rem;height:1px;background:var(--ink-2)}
-html[lang="ar"] .dashes li::before{top:.93em}
+.dashes,.std{list-style:none;margin:0 0 1.1rem;padding:0}
+.dashes li,.std li{position:relative;padding-inline-start:1.1rem;margin:0 0 .3rem}
+.std li{margin-bottom:.55rem}
+.dashes li::before,.std li::before{content:"";position:absolute;inset-inline-start:0;top:.82em;width:.45rem;height:1px;background:var(--ink-2)}
+html[lang="ar"] .dashes li::before,html[lang="ar"] .std li::before{top:.93em}
 .works{list-style:none;border-top:1px solid var(--line)}
 .work-link{display:grid;grid-template-columns:minmax(0,1fr);padding:1rem 0;border-bottom:1px solid var(--line);text-decoration:none}
 .work-link:hover .work-t{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.24em}
@@ -373,10 +371,9 @@ html[lang="ar"] .dashes li::before{top:.93em}
 
 .foot{border-top:1px solid var(--line);padding:2.75rem 0 3rem;font-size:.9375rem;color:var(--ink-2)}
 .foot p{margin:0 0 .5rem}
-.foot-mark{display:inline-flex;align-items:center;gap:12px}
+.foot-mark{display:inline-flex;align-items:center;gap:12px;margin-bottom:1.4rem}
 .foot-mark .mark-img{width:40px}
 .foot-mark .mark-name{font-size:1rem}
-.foot-tag{margin:.85rem 0 1.4rem!important}
 .foot-nav{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.3rem 1.5rem;margin:0 0 1.4rem}
 @media (min-width:40rem){.foot-nav{display:flex;flex-wrap:wrap}}
 .foot-nav a{color:var(--ink)}
@@ -401,7 +398,6 @@ html[lang="ar"] .dashes li::before{top:.93em}
   .mark-name{font-size:12pt}
   .mark-tag{max-width:none;font-size:9pt}
   .corr-fold::details-content{content-visibility:visible;display:block}
-  .bar i{animation:none!important}
   .xr-pick,.xr-code,.xr summary .chev{display:none!important}
   .xr-cmp{display:block!important}
   .xr{break-inside:avoid}

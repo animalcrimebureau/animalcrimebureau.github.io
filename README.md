@@ -21,8 +21,9 @@ the history.
   dated, in both languages.
 - Keep the two languages in step: every change to an English page has its
   Arabic counterpart.
-- In Arabic text, separate items with the Arabic comma, not a middle dot: next
-  to Arabic digits a dot reads as zero.
+- Separate items with a comma, in Arabic the Arabic comma, never a middle dot:
+  next to Arabic digits a dot reads as zero. In Arabic, numbers take Arabic
+  digits and the Arabic decimal separator (النسخة ١٫٠).
 
 ## Changing the content
 
@@ -168,10 +169,11 @@ home ledger is recorded the same way, in `ledgerCorrections` in
 ## How a reader moves through the site
 
 Every page ends on one page that carries the story on: the law, what happens
-under it in the Case Register, what Animal Crime Bureau published, and how to
-support the work. The order is `nextKey` in `tools/build.mjs`. The Support page,
-named above the mark on every page and in the footer, is how a funder reaches
-Animal Crime Bureau: it asks for funding and partnership first, by email. The
+under it in the Case Register, what Animal Crime Bureau published, and who
+Animal Crime Bureau is. The order is `nextKey` in `tools/build.mjs`; it ends on
+About and never leads to the Support page. The Support page, named beside the
+sections on every page and in the footer, is how a funder reaches Animal Crime
+Bureau: it asks for funding and partnership first, by email. The
 footer also links to email subscription on Substack. The Case Register page says how to bring an incident
 to Animal Crime Bureau, in the terms of the register itself: change that text
 only with the register's method.
@@ -186,7 +188,10 @@ from elsewhere, such as an embedded video or a counter, means changing the
 policy in `tools/build.mjs` on purpose; the test fails otherwise.
 
 The About page tells visitors the same, under Privacy, and says what the site
-is built to under Accessibility; the footer of every page links to both. The
+is built to under Accessibility, with the one limitation known and the day the
+statement was last reviewed (`accessReviewed` in `src/data/site.json`: change it
+whenever the statement is checked again); the footer of every page links to
+both. The
 browser test holds the site to those words: no cookie, nothing kept in the
 browser's storage, no request to another site, and WCAG 2.2 AA on every page.
 If one of them has to change, change the text in `src/data/site.json` first.
