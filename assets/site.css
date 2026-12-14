@@ -237,6 +237,7 @@ html[dir="rtl"] .rec-no{text-align:right}
 .pub-cta{margin:0 0 1.25rem}
 .pub-more{display:flex;flex-wrap:wrap;gap:.35rem 1.5rem;margin:-.25rem 0 1.25rem;font-size:.9375rem}
 .pub-more li{margin:0}
+html[lang="ar"] .pub-sum[lang="en"]{font-size:1.0625rem;line-height:1.65}
 .rel li{margin:0 0 .5rem}
 
 /* About and the pages without a section */

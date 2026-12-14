@@ -161,6 +161,13 @@ const toolLink = lang => (lang === 'ar'
   ? `${site.ar.companion}: <a href="${P.xray(lang)}" lang="en">${site.xrayName}</a>`
   : `<a href="${P.xray(lang)}">${site.en.companion}: ${site.xrayName}</a>`);
 
+// A publication's own summary, word for word, in the language of the page where it was issued in that
+// language, and otherwise in English, marked as English.
+function summaryOf(p, lang) {
+  if (p[lang]?.summary) return { lang, text: p[lang].summary };
+  return p.en?.summary ? { lang: 'en', text: p.en.summary } : null;
+}
+
 function pubExtra(p, lang) {
   const L = site[lang];
   if (p.tool) return `<p class="pub-extra">${toolLink(lang)}</p>`;
@@ -478,6 +485,11 @@ function publicationBody(p, lang) {
   }).join('');
   const fix = amendments(p.corrections, L.publicationCorrections, lang);
   const arabic = lang === 'ar' && inArabic(p);
+  const sum = summaryOf(p, lang);
+  const other = sum && sum.lang !== lang;
+  const summary = sum
+    ? `<h2 class="sec" id="summary">${L.summaryHeading}${other ? ` (${L.inEnglish})` : ''}</h2><div class="pub-sum"${other ? ` lang="${sum.lang}" dir="ltr"` : ''}>${sum.text.map(x => `<p>${esc(x)}</p>`).join('')}</div>`
+    : '';
   const full = `${p.title}: ${p.subtitle}`;
   // Once a publication has a DOI, its citation leads to it.
   // Until then it leads to the publication's page on this site, in the language the citation is in.
@@ -499,7 +511,7 @@ ${back(P.publications(lang), L.publicationsHeading)}
 <article class="pub-page" aria-labelledby="h-pub"><p class="series">${seriesLine(p, lang)}</p><h1 class="pub-h" id="h-pub">${pubTitle(p, lang)}</h1><p class="pub-lead">${pubSubtitle(p, lang)}</p>${fix.note}
 ${cta}
 ${pubExtra(p, lang)}${p.licence ? `<p class="pub-extra">${L.pubLicence}</p>` : ''}${p.doi ? doiLine(p.doi, lang) : ''}
-${rel ? `<h2 class="sec">${L.onSite}</h2><ul class="plain rel">${rel}</ul>` : ''}${fix.block}</article>
+${summary}${rel ? `<h2 class="sec">${L.onSite}</h2><ul class="plain rel">${rel}</ul>` : ''}${fix.block}</article>
 ${citeBlock(L.citePublication, citation, lang)}
 </div>`;
 }
@@ -696,6 +708,12 @@ function validate() {
     for (const k of ['ref', 'title', 'subtitle', 'url', 'language']) need(p[k]?.trim(), `${where}: "${k}" is missing`);
     need(isDate(p.date), `${where}: "date" should look like 2026-10`);
     both(p, ['series', 'date'], where);
+    for (const l of ['en', 'ar']) {
+      const sum = p[l]?.summary;
+      if (sum === undefined) continue;
+      need(Array.isArray(sum) && sum.length && sum.every(x => typeof x === 'string' && x.trim() && !/[<>]/.test(x)), `${where}: "${l}.summary" should be the publication's own summary, word for word, one paragraph per item, with no markup`);
+    }
+    need(!p.ar?.summary || inArabic(p), `${where}: an Arabic summary needs an Arabic edition`);
     for (const x of p.related || []) need(x.law ? articleByKey[x.law] : recordById[x.record], `${where}: related ${x.law ? `article "${x.law}"` : `record "${x.record}"`} does not exist`);
     dated(p.corrections, where);
     for (const f of p.files || []) {
@@ -758,7 +776,7 @@ function validate() {
   dated(site.ledgerCorrections, 'site.json, ledgerCorrections');
   // The masthead and the footer name every section, and the masthead says what Animal Crime Bureau is.
   for (const k of FOOT_SECTIONS) need(site.en.nav?.[k]?.trim() && site.ar.nav?.[k]?.trim(), `site.json: "nav.${k}" is needed in English and Arabic`);
-  for (const key of ['tagline', 'or', 'siteNav', 'accessReviewed', 'onSubstack']) need(site.en[key]?.trim() && site.ar[key]?.trim(), `site.json: "${key}" is needed in English and Arabic`);
+  for (const key of ['tagline', 'or', 'siteNav', 'accessReviewed', 'onSubstack', 'summaryHeading']) need(site.en[key]?.trim() && site.ar[key]?.trim(), `site.json: "${key}" is needed in English and Arabic`);
   need(isDate(site.accessReviewed), 'site.json: "accessReviewed" should be the day the accessibility statement was last checked, like 2026-12-14');
   for (const key of ['reportHeading', 'reportText', 'reportFiles', 'reportNote', 'reportSubject', 'privacyHeading', 'privacyText', 'accessHeading', 'accessText']) {
     need(site.en[key]?.trim() && site.ar[key]?.trim(), `site.json: "${key}" is needed in English and Arabic`);
@@ -966,6 +984,7 @@ export function pages() {
             '@type': 'Report', name: full, headline: title, alternativeHeadline: subtitle, reportNumber: p.ref, datePublished: p.date,
             inLanguage: (p.files || []).length ? p.files.map(f => f.lang) : p.language, url: ORIGIN + P.publication(arabic ? 'ar' : 'en', p), mainEntityOfPage: ORIGIN + path, author: ORG_REF, publisher: ORG_REF,
             ...(p.licence ? { license: LICENCES[p.licence] } : {}),
+            ...(summaryOf(p, lang) ? { abstract: summaryOf(p, lang).text.join('\n\n') } : {}),
             ...(p.doi ? { identifier: { '@type': 'PropertyValue', propertyID: 'DOI', value: p.doi } } : {}),
             sameAs: p.doi ? [doiUrl(p.doi), p.url] : p.url,
             ...((p.files || []).length ? { encoding: p.files.map(f => ({ '@type': 'MediaObject', contentUrl: ORIGIN + f.path, encodingFormat: 'application/pdf', inLanguage: f.lang })) } : {}),
