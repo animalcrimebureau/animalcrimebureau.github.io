@@ -103,6 +103,14 @@ post's image to, and its text stays clear of what Substack's link previews cut
 off. Upload it in the post's settings as its social preview image; it is not
 shown in the post itself.
 
+**Give a publication its DOI.** Once a DOI is registered for a publication, add
+it to the publication in `src/data/publications.json` as `"doi"`, the DOI alone
+(`10.12345/acb.wp.001`, not its address), and build. The publication's page then
+shows it, its citation leads to `https://doi.org/` followed by the DOI, and its
+metadata carries it for Google Scholar and other indexes. The Case Register's
+DOI goes in `registerDoi` in `src/data/site.json` and shows under its data. The
+build refuses anything that is not a DOI.
+
 **Draw a fine or a measurement.** The home ledger draws, on one scale, the
 highest amount in pounds in each penalty, from `fine` in
 `src/data/ledger.json`, beside the penalty as the law writes it and its
