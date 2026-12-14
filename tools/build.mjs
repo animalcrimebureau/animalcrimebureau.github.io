@@ -55,8 +55,6 @@ const pagesOf = (n, lang) => countOf(n, lang, ['page', 'pages'], ['صفحات', 
 const ref = (r, lang, cls = 'ref') => (lang === 'ar' ? `<bdi class="${cls}" lang="en">${r}</bdi>` : `<span class="${cls}">${r}</span>`);
 const fragment = (name, lang) => read(`src/fragments/${name}.${lang}.html`).trim();
 const comma = lang => (lang === 'ar' ? '، ' : ', ');
-// A middle dot reads as the Arabic zero next to Arabic digits, so Arabic text takes a comma.
-const dot = lang => (lang === 'ar' ? '، ' : ' · ');
 
 // ---------------------------------------------------------------------- paths
 
@@ -105,7 +103,6 @@ const ICON = {
   back: '<path d="M15 5l-7 7 7 7"/>',
   copy: '<rect x="8.5" y="8.5" width="11" height="11"/><path d="M15.5 5.5V4.5h-11v11h1"/>',
   share: '<path d="M12 15V4M8 8l4-4 4 4"/><path d="M5 12v8h14v-8"/>',
-  ext: '<path d="M8 16 16 8M9.5 8H16v6.5"/>',
 };
 const svg = (name, cls = '') => `<svg${cls ? ` class="${cls}"` : ''} viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ICON[name]}</svg>`;
 
@@ -167,7 +164,7 @@ const toolLink = lang => (lang === 'ar'
 function pubExtra(p, lang) {
   const L = site[lang];
   if (p.tool) return `<p class="pub-extra">${toolLink(lang)}</p>`;
-  if (p.version) return `<p class="pub-extra">${fill(L.version, { v: latin(p.version, lang) })}</p>`;
+  if (p.version) return `<p class="pub-extra">${fill(L.version, { v: lang === 'ar' ? num(p.version, lang).replace(/\./g, '٫') : p.version })}</p>`;
   return '';
 }
 
@@ -483,19 +480,20 @@ function publicationBody(p, lang) {
   const arabic = lang === 'ar' && inArabic(p);
   const full = `${p.title}: ${p.subtitle}`;
   // Once a publication has a DOI, its citation leads to it.
-  const at = p.doi ? doiUrl(p.doi) : null;
+  // Until then it leads to the publication's page on this site, in the language the citation is in.
+  const at = p.doi ? doiUrl(p.doi) : ORIGIN + P.publication(arabic ? 'ar' : 'en', p);
   const citation = lang === 'ar'
     ? (arabic
-      ? `${latin(site.name, lang)}، ${p.ar.title}: ${p.ar.subtitle}، ${t.series}، ${ref(p.ref, lang)}، ${t.date}. ${latin(at || ORIGIN + P.publication(lang, p), lang)}`
-      : `${latin(site.name, lang)}، ${latin(full, lang)}، ${t.series}، ${ref(p.ref, lang)}، ${t.date} (${L.inEnglish}). ${latin(at || p.url, lang)}`)
-    : `${site.name}, ${full}, ${t.series}, ${ref(p.ref, lang)}, ${t.date}. ${at || p.url}`;
+      ? `${latin(site.name, lang)}، ${p.ar.title}: ${p.ar.subtitle}، ${t.series}، ${ref(p.ref, lang)}، ${t.date}. ${latin(at, lang)}`
+      : `${latin(site.name, lang)}، ${latin(full, lang)}، ${t.series}، ${ref(p.ref, lang)}، ${t.date} (${L.inEnglish}). ${latin(at, lang)}`)
+    : `${site.name}, ${full}, ${t.series}, ${ref(p.ref, lang)}, ${t.date}. ${at}`;
   // The document itself is read from this site, in the page's language where it was issued in it; Substack carries the web edition.
   const own = fileOf(p, lang) || fileOf(p, 'en');
   const english = lang === 'ar' ? ` <span class="btn-note">(${L.inEnglish})</span>` : '';
   const pdf = (f, label) => `<a${label === L.readPdf ? ' class="btn"' : ''} href="${f.path}" hreflang="${f.lang}" type="application/pdf">${fill(label, { pages: pagesOf(f.pages, lang) })}${label === L.readPdf && lang === 'ar' && f.lang !== 'ar' ? english : ''}</a>`;
   const cta = own
     ? `<p class="pub-cta">${pdf(own, L.readPdf)}</p><ul class="plain pub-more">${p.files.filter(f => f !== own).map(f => `<li>${pdf(f, L.alsoIn[f.lang])}</li>`).join('')}<li><a href="${p.url}" hreflang="${p.language}">${L.onSubstack}</a></li></ul>`
-    : `<p class="pub-cta"><a class="btn" href="${p.url}" hreflang="${p.language}">${L.readFull}${english}${svg('ext', 'ext')}</a></p>`;
+    : `<p class="pub-cta"><a class="btn" href="${p.url}" hreflang="${p.language}">${L.onSubstack}</a></p>`;
   return `<div class="wrap">
 ${back(P.publications(lang), L.publicationsHeading)}
 <article class="pub-page" aria-labelledby="h-pub"><p class="series">${seriesLine(p, lang)}</p><h1 class="pub-h" id="h-pub">${pubTitle(p, lang)}</h1><p class="pub-lead">${pubSubtitle(p, lang)}</p>${fix.note}
@@ -509,14 +507,12 @@ ${citeBlock(L.citePublication, citation, lang)}
 function aboutBody(lang) {
   const L = site[lang];
   return `<div class="wrap"><h1 class="page-h">${L.aboutHeading}</h1>
-<div class="about-grid">
-<p class="prose lead">${L.tagline}</p>
-
 <div class="about-body">
 ${fragment('about', lang).replace('<!--standards-->', fragment('standards', lang))}
 <h2 class="sec" id="privacy">${L.privacyHeading}</h2><p class="prose">${L.privacyText}</p>
 <h2 class="sec" id="accessibility">${L.accessHeading}</h2><p class="prose">${fill(L.accessText, { email: `<a href="mailto:${site.email}"${lang === 'ar' ? ' lang="en"' : ''}>${site.email}</a>` })}</p>
-</div></div></div>`;
+<p class="updated">${fill(L.accessReviewed, { date: `<time datetime="${site.accessReviewed}">${formatDate(site.accessReviewed, lang)}</time>` })}</p>
+</div></div>`;
 }
 
 const notFoundBody = () => `<div class="wrap"><h1 class="page-h">Not found</h1><div class="about-grid"><p class="prose lead">This address has no page.<br><bdi lang="ar">هذا العنوان ليس له صفحة.</bdi></p><div class="about-body"><p class="prose way"><a href="/">The way back</a></p><p class="prose way"><a href="/ar/" lang="ar">طريق الرجوع</a></p></div></div></div>`;
@@ -575,6 +571,9 @@ function cardPath(pg) {
   return existsSync(join(ROOT, own)) ? own : null;
 }
 
+// Inside Arabic text the English name is set apart and kept on one line, so it never breaks across two.
+const keepName = html => html.replace(/<bdi lang="en">(Animal Crime Bureau(?: \(ACB\))?)<\/bdi>/g, '<bdi lang="en" class="nm">$1</bdi>');
+
 function layout(pg) {
   const lang = pg.lang;
   const L = site[lang];
@@ -630,9 +629,9 @@ function layout(pg) {
 <!-- Generated by tools/build.mjs from src/. Edit the source and build again; changes made here are lost. -->
 <html lang="${lang}"${lang === 'ar' ? ' dir="rtl"' : ''}><head>${head}</head><body><a class="skip" href="#main">${L.skip}</a>
 <div class="app">
-<header class="mast"><div class="mast-in"><p class="util"><a href="${P.support(lang)}"${onSupport}>${L.nav.support}</a>${langLink}</p><a class="mark" href="${P.home(lang)}">${mark(56, 55)}<span class="mark-txt">${name}<span class="mark-tag">${L.tagline}</span></span></a>${siteNav(pg)}</div></header>
-<main id="main"${pg.cls ? ` class="${pg.cls}"` : ''}>${pg.noindex ? '' : `<p class="print-src">${latin(url, lang)}</p>`}${pg.body}${next}</main>
-<footer class="foot"><div class="wrap"><a class="mark foot-mark" href="${P.home(lang)}">${mark(40, 39)}${name}</a><p class="foot-tag">${L.tagline}</p>${sections}${contact}<p class="foot-more">${vacanciesOpen ? `<a href="${P.vacancies(lang)}">${L.vacanciesHeading}</a>` : ''}<a href="${site.subscribeUrl}" hreflang="en">${L.follow}</a><a href="${P.about(lang)}#privacy">${L.privacyHeading}</a><a href="${P.about(lang)}#accessibility">${L.accessHeading}</a></p></div></footer>
+<header class="mast"><div class="mast-in"><a class="mark" href="${P.home(lang)}">${mark(56, 55)}<span class="mark-txt">${name}<span class="mark-tag">${L.tagline}</span></span></a>${siteNav(pg)}<p class="util"><a href="${P.support(lang)}"${onSupport}>${L.nav.support}</a>${langLink}</p></div></header>
+<main id="main"${pg.cls ? ` class="${pg.cls}"` : ''}>${pg.noindex ? '' : `<p class="print-src">${latin(url, lang)}</p>`}${lang === 'ar' ? keepName(pg.body + next) : pg.body + next}</main>
+<footer class="foot"><div class="wrap"><a class="mark foot-mark" href="${P.home(lang)}">${mark(40, 39)}${name}</a>${sections}${contact}<p class="foot-more">${vacanciesOpen ? `<a href="${P.vacancies(lang)}">${L.vacanciesHeading}</a>` : ''}<a href="${site.subscribeUrl}" hreflang="en">${L.follow}</a><a href="${P.about(lang)}#privacy">${L.privacyHeading}</a><a href="${P.about(lang)}#accessibility">${L.accessHeading}</a></p></div></footer>
 </div>
 </body></html>
 `;
@@ -759,7 +758,8 @@ function validate() {
   dated(site.ledgerCorrections, 'site.json, ledgerCorrections');
   // The masthead and the footer name every section, and the masthead says what Animal Crime Bureau is.
   for (const k of FOOT_SECTIONS) need(site.en.nav?.[k]?.trim() && site.ar.nav?.[k]?.trim(), `site.json: "nav.${k}" is needed in English and Arabic`);
-  for (const key of ['tagline', 'or', 'siteNav']) need(site.en[key]?.trim() && site.ar[key]?.trim(), `site.json: "${key}" is needed in English and Arabic`);
+  for (const key of ['tagline', 'or', 'siteNav', 'accessReviewed', 'onSubstack']) need(site.en[key]?.trim() && site.ar[key]?.trim(), `site.json: "${key}" is needed in English and Arabic`);
+  need(isDate(site.accessReviewed), 'site.json: "accessReviewed" should be the day the accessibility statement was last checked, like 2026-12-14');
   for (const key of ['reportHeading', 'reportText', 'reportFiles', 'reportNote', 'reportSubject', 'privacyHeading', 'privacyText', 'accessHeading', 'accessText']) {
     need(site.en[key]?.trim() && site.ar[key]?.trim(), `site.json: "${key}" is needed in English and Arabic`);
   }
@@ -768,7 +768,7 @@ function validate() {
   need(!site.donateUrl || /^https:\/\/[^\s"<>]+$/.test(site.donateUrl), `site.json: "donateUrl" should be the campaign's full address, starting with https://`);
   need(!site.googleSiteVerification || /^[A-Za-z0-9_-]{20,100}$/.test(site.googleSiteVerification), `site.json: "googleSiteVerification" should be only the content of Google's tag, without the tag around it`);
   // The two languages say the same about the campaign: the same texts, and as many things the money covers.
-  for (const key of ['donateHeading', 'donateText', 'donateButton', 'donateCovers', 'donateHow', 'donateDescription']) {
+  for (const key of ['donateHeading', 'donateText', 'donateButton', 'donateCovers', 'donateHow']) {
     need(!site.donateUrl || (site.en[key]?.trim() && site.ar[key]?.trim()), `site.json: "${key}" is needed in English and Arabic while "donateUrl" is set`);
   }
   const covers = [site.en.donateItems, site.ar.donateItems].map(list => (Array.isArray(list) ? list.filter(x => String(x).trim()).length : 0));
@@ -836,13 +836,12 @@ function nextKey(key) {
   if (kind === 'xray') return 'register';
   if (kind === 'register') return records.length ? `record:${records[0].id}` : 'publications';
   if (kind === 'record') return 'publications';
-  if (kind === 'publications') return publications.length ? `publication:${publications[0].slug}` : 'support';
+  if (kind === 'publications') return publications.length ? `publication:${publications[0].slug}` : 'about';
   if (kind === 'publication') {
     const i = publications.findIndex(p => p.slug === id);
-    return publications[i + 1] ? `publication:${publications[i + 1].slug}` : 'support';
+    return publications[i + 1] ? `publication:${publications[i + 1].slug}` : 'about';
   }
-  if (kind === 'about') return 'support';
-  if (kind === 'vacancies') return 'support';
+  if (kind === 'vacancies') return 'about';
   return null;
 }
 
@@ -879,7 +878,7 @@ export function pages() {
           peek: { title: `${law[lang].number}${comma(lang)}${a[lang].article}`, text: lawSum(a, lang) },
           title: titled(`${a[lang].article}${comma(lang)}${law[lang].title}`),
           description: strip(lawSum(a, lang)), body: articleBody(law, a, lang),
-          card: { key: `law-${law.id}-${a.n}`, kicker: `${law[lang].country}${dot(lang)}${law[lang].number}`, title: `${a[lang].article}${comma(lang)}${a[lang].heading}`, sub: lawSum(a, lang), bars: a.measure ? terms(html, lang).map(x => share(a.measure[x.id])) : null },
+          card: { key: `law-${law.id}-${a.n}`, kicker: `${law[lang].country}${comma(lang)}${law[lang].number}`, title: `${a[lang].article}${comma(lang)}${a[lang].heading}`, sub: lawSum(a, lang), bars: a.measure ? terms(html, lang).map(x => share(a.measure[x.id])) : null },
           jsonld: [
             {
               '@type': 'WebPage', name: strip(`${a[lang].article}${comma(lang)}${law[lang].title}`), url: ORIGIN + path, inLanguage: lang, publisher: ORG_REF,
@@ -924,7 +923,7 @@ export function pages() {
       out.push({
         key: `record:${r.id}`, lang, section: 'register', path, alt: P.record(o, r), cls: 'record', ogType: 'article',
         peek: { title: ref(r.id, lang), text: r[lang].summary },
-        title: `${r.id} | ${strip(L.registerHeading)} | ${site.name}`, description: strip(r[lang].text), body: recordBody(r, lang),
+        title: `${r.id}: ${strip(r[lang].summary)} | ${site.name}`, description: strip(r[lang].text), body: recordBody(r, lang),
         card: { key: `register-${slugOf(r.id).toLowerCase()}`, kicker: L.registerHeading, title: r.id, sub: r[lang].summary },
         jsonld: [crumbs(lang, [home, [L.nav.register, P.register(lang)], [r.id, path]])],
       });
@@ -946,7 +945,10 @@ export function pages() {
       const subtitle = arabic ? p.ar.subtitle : p.subtitle;
       const full = `${title}: ${subtitle}`;
       const file = fileOf(p, lang) || fileOf(p, 'en');
-      const meta = [
+      // Scholarly metadata goes on the page of each language the publication was issued in, and only
+      // there, so that an index of papers lists each edition once.
+      const issued = (p.files || []).length ? p.files.map(f => f.lang) : [p.language];
+      const meta = !issued.includes(lang) ? '' : [
         ['citation_title', full], ['citation_author', site.name], ['citation_publication_date', p.date.slice(0, 4)],
         ['citation_technical_report_institution', site.name], ['citation_technical_report_number', p.ref],
         ['citation_language', file ? file.lang : p.language], ['citation_fulltext_html_url', p.url], ['citation_abstract_html_url', ORIGIN + path],
@@ -958,13 +960,14 @@ export function pages() {
         peek: { title: pubTitle(p, lang), text: pubSubtitle(p, lang) },
         title: titled(title), ogTitle: full, description: `${strip(seriesLine(p, lang))}. ${subtitle}`, body: publicationBody(p, lang),
         headExtra: meta,
-        card: { key: `publication-${p.slug}`, kicker: `${p[lang].series}${dot(lang)}${p.ref}`, title, sub: subtitle, latinTitle: !arabic },
+        card: { key: `publication-${p.slug}`, kicker: `${p[lang].series}${comma(lang)}${p.ref}`, title, sub: subtitle, latinTitle: !arabic },
         jsonld: [
           {
             '@type': 'Report', name: full, headline: title, alternativeHeadline: subtitle, reportNumber: p.ref, datePublished: p.date,
-            inLanguage: (p.files || []).length ? p.files.map(f => f.lang) : p.language, url: p.url, mainEntityOfPage: ORIGIN + path, author: ORG_REF, publisher: ORG_REF,
+            inLanguage: (p.files || []).length ? p.files.map(f => f.lang) : p.language, url: ORIGIN + P.publication(arabic ? 'ar' : 'en', p), mainEntityOfPage: ORIGIN + path, author: ORG_REF, publisher: ORG_REF,
             ...(p.licence ? { license: LICENCES[p.licence] } : {}),
-            ...(p.doi ? { identifier: { '@type': 'PropertyValue', propertyID: 'DOI', value: p.doi }, sameAs: doiUrl(p.doi) } : {}),
+            ...(p.doi ? { identifier: { '@type': 'PropertyValue', propertyID: 'DOI', value: p.doi } } : {}),
+            sameAs: p.doi ? [doiUrl(p.doi), p.url] : p.url,
             ...((p.files || []).length ? { encoding: p.files.map(f => ({ '@type': 'MediaObject', contentUrl: ORIGIN + f.path, encodingFormat: 'application/pdf', inLanguage: f.lang })) } : {}),
           },
           crumbs(lang, [home, [L.nav.publications, P.publications(lang)], [title, path]]),
@@ -974,6 +977,7 @@ export function pages() {
 
     out.push({
       key: 'about', lang, section: 'about', path: P.about(lang), alt: P.about(o), cls: 'about',
+      peek: { title: L.aboutHeading, text: brandIn(L.aboutDescription, lang) },
       title: titled(L.aboutHeading), description: strip(L.aboutDescription), body: aboutBody(lang),
       card: { key: 'about', title: L.aboutHeading, sub: L.tagline },
       jsonld: [ORG, crumbs(lang, [home, [L.nav.about, P.about(lang)]])],
@@ -982,7 +986,7 @@ export function pages() {
     out.push({
       key: 'support', lang, section: 'support', path: P.support(lang), alt: P.support(o), cls: 'support',
       peek: { title: L.supportHeading, text: site.donateUrl ? L.donateText : fill(L.supportContact, { email: latin(site.email, lang) }) },
-      title: titled(L.supportHeading), description: strip(site.donateUrl ? L.donateDescription : L.supportDescription), body: supportBody(lang),
+      title: titled(L.supportHeading), description: strip(L.supportDescription), body: supportBody(lang),
       card: { key: 'support', title: L.supportHeading, sub: L.thesis },
       jsonld: [ORG, crumbs(lang, [home, [L.supportHeading, P.support(lang)]])],
     });
@@ -998,11 +1002,14 @@ export function pages() {
     }
 
     // Every page ends on the one page that carries the story on: the law, what happens
-    // under it, what Animal Crime Bureau found, and how to support the work.
+    // under it, what Animal Crime Bureau found, and who Animal Crime Bureau is.
     const byKey = Object.fromEntries(out.slice(start).map(pg => [pg.key, pg]));
     for (const pg of out.slice(start)) {
       const target = byKey[nextKey(pg.key)];
-      if (target) pg.next = { path: target.path, ...target.peek };
+      if (target) {
+        if (!target.peek?.title || !target.peek?.text) throw new Error(`${target.key} follows ${pg.key} but has no "peek" to show in its link`);
+        pg.next = { path: target.path, ...target.peek };
+      }
     }
   }
 

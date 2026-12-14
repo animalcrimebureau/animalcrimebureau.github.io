@@ -80,7 +80,7 @@ const sideways = async (context, width) => {
 
 const browser = await chromium.launch();
 try {
-  // Wide screen. With reduced motion the bars are drawn at once and the page jumps without scrolling smoothly.
+  // Wide screen. With reduced motion the page jumps without scrolling smoothly.
   const wide = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
   await wide.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: base });
   let page = await wide.newPage();
@@ -128,8 +128,8 @@ try {
       check(await page.evaluate(() => Boolean(document.getElementById('ask-h').compareDocumentPosition(document.getElementById('donate-h')) & Node.DOCUMENT_POSITION_FOLLOWING)), `support: funding and partnership come before donations on ${path}`);
     }
   }
-  // Page by page, the home page leads to the Support page, which ends the way, and no page comes round twice.
-  for (const [start, end] of [['/', '/support/'], ['/ar/', '/ar/support/']]) {
+  // Page by page, the home page leads to About, which ends the way, and no page comes round twice.
+  for (const [start, end] of [['/', '/about/'], ['/ar/', '/ar/about/']]) {
     const walked = [];
     let at = start;
     while (at && !walked.includes(at) && walked.length <= all.length) {
@@ -170,6 +170,15 @@ try {
   check(!(await page.isVisible('.nav')) && !(await page.isVisible('.util')) && !(await page.isVisible('.acts')), 'print: the navigation and buttons are left out');
   check(await page.isVisible('.mast .mark-img'), 'print: the masthead prints as a letterhead');
   await page.emulateMedia({ media: 'screen' });
+
+  // A publication is cited to its own page on this site. Scholarly metadata is on the edition in each
+  // language it was issued in and on no other, and Arabic text keeps the English name on one line.
+  await page.goto(`${base}/publications/working-paper-1/`, { waitUntil: 'networkidle' });
+  check((await page.textContent('#cite')).trim().endsWith('https://animalcrimebureau.org/publications/working-paper-1/'), 'publication: the citation leads to its page on this site');
+  const scholarly = async path => (await page.goto(base + path, { waitUntil: 'networkidle' }), page.$$eval('meta[name^="citation_"]', m => m.length));
+  check(await scholarly('/ar/publications/working-paper-1/') === 0 && await scholarly('/ar/publications/investigation-report-1/') > 0, 'publication: scholarly metadata is on the editions it was issued in only');
+  await page.goto(`${base}/ar/about/`, { waitUntil: 'networkidle' });
+  check(await page.$eval('.about-body .nm', el => getComputedStyle(el).whiteSpace === 'nowrap'), 'arabic: the English name is kept on one line');
 
   await page.goto(`${base}/law/29-2023/1/`, { waitUntil: 'networkidle' });
   const shares = await page.$$eval('.cmap-list a', rows => rows.map(r => {
@@ -221,7 +230,7 @@ try {
   await page.goto(`${base}/ar/publications/method-1/`);
   check((await page.textContent('h1')).includes('The Incorporation Audit'), 'offline: a saved page opens without a connection');
   const support = await page.goto(`${base}/support/`).then(() => page.textContent('h1'), () => '');
-  check(support === 'Support this work', 'offline: the Support page opens without a connection');
+  check(support === 'Support', 'offline: the Support page opens without a connection');
   const tool = await page.goto(`${base}/law-xray/`).then(() => page.textContent('h1'), () => '');
   check(tool === 'Law X-ray', 'offline: Law X-ray opens without a connection');
   await page.goto(`${base}/register/ACB-2026-999/`);
