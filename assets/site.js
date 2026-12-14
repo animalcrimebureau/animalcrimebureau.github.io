@@ -38,27 +38,6 @@
     });
   });
 
-  // Annotated article: the list of definitions in the sidebar follows the one in view.
-  var terms = Array.prototype.slice.call(d.querySelectorAll('.side-nav .terms a'));
-  var defs = terms.map(function (a) { return d.getElementById(a.hash.slice(1)); });
-  if (terms.length && defs.every(Boolean)) {
-    // The definition being read is the last one whose top has reached the top of the screen.
-    var spy = function () {
-      if (!terms[0].offsetParent) return;
-      var current = 0;
-      defs.forEach(function (el, i) { if (el.getBoundingClientRect().top <= 96) current = i; });
-      terms.forEach(function (a, i) { a.classList.toggle('on', i === current); });
-    };
-    var queued = false;
-    window.addEventListener('scroll', function () {
-      if (queued) return;
-      queued = true;
-      requestAnimationFrame(function () { queued = false; spy(); });
-    }, { passive: true });
-    window.addEventListener('load', spy);
-    spy();
-  }
-
   // Law X-ray: where Egypt's text has a counterpart in two laws, one comparison is shown at a time.
   d.querySelectorAll('[data-xr]').forEach(function (body) {
     var bar = body.querySelector('.xr-pick');
@@ -110,24 +89,8 @@
     location.replace(location.pathname + location.hash.slice(1) + '/');
   }
 
-  // The site as an app: saved for reading offline, and installable where the browser allows it.
+  // Pages are saved for reading offline. The browser offers to install the site in its own way.
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); });
   }
-  var installers = d.querySelectorAll('.install');
-  var offer = null;
-  function offerInstall(on) { installers.forEach(function (b) { b.hidden = !on; }); }
-  window.addEventListener('beforeinstallprompt', function (e) {
-    e.preventDefault();
-    offer = e;
-    offerInstall(true);
-  });
-  installers.forEach(function (b) {
-    b.addEventListener('click', function () {
-      if (!offer) return;
-      offer.prompt();
-      offer.userChoice.then(function () { offer = null; offerInstall(false); });
-    });
-  });
-  window.addEventListener('appinstalled', function () { offer = null; offerInstall(false); });
 })();

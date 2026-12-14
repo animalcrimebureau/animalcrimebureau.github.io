@@ -53,7 +53,6 @@ const countOf = (n, lang, en, ar) => (lang === 'ar'
 const wordsOf = (n, lang) => countOf(n, lang, ['word', 'words'], ['كلمات', 'كلمة', 'كلمتان']);
 const pagesOf = (n, lang) => countOf(n, lang, ['page', 'pages'], ['صفحات', 'صفحة', 'صفحتان']);
 const ref = (r, lang, cls = 'ref') => (lang === 'ar' ? `<bdi class="${cls}" lang="en">${r}</bdi>` : `<span class="${cls}">${r}</span>`);
-const brandName = lang => (lang === 'ar' ? `<span lang="en">${site.name}</span>` : `<span>${site.name}</span>`);
 const fragment = (name, lang) => read(`src/fragments/${name}.${lang}.html`).trim();
 const comma = lang => (lang === 'ar' ? '، ' : ', ');
 // A middle dot reads as the Arabic zero next to Arabic digits, so Arabic text takes a comma.
@@ -73,7 +72,9 @@ export const P = {
   publication: (l, p) => `${pre(l)}/publications/${p.slug}/`,
   about: l => `${pre(l)}/about/`,
 };
-const SECTIONS = ['home', 'law', 'register', 'publications', 'about'];
+// The sections named in the masthead, in order; the footer adds Support. The mark and the name lead home.
+const SECTIONS = ['law', 'register', 'publications', 'about'];
+const FOOT_SECTIONS = [...SECTIONS, 'support'];
 P.support = l => `${pre(l)}/support/`;
 P.vacancies = l => `${pre(l)}/vacancies/`;
 P.xray = l => `${pre(l)}/law-xray/`;
@@ -93,20 +94,14 @@ for (const law of laws) for (const a of law.articles) articleByKey[`${law.id}/${
 
 // ---------------------------------------------------------------------- icons
 
+// Only icons that do something: open and close, go back, copy, share, leave the site.
+// The navigation is words.
 const ICON = {
-  home: '<path d="M4 10.5 12 4l8 6.5"/><path d="M6.5 9v11h11V9"/>',
-  law: '<path d="M12 4v16M8 20h8M5 7h14"/><path d="M5 7l-2.5 6a2.5 2.5 0 0 0 5 0zM19 7l-2.5 6a2.5 2.5 0 0 0 5 0z"/>',
-  register: '<path d="M9 6.5h11M9 12h11M9 17.5h11"/><path d="M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01"/>',
-  publications: '<path d="M7 3.5h7l4 4v13H7z"/><path d="M14 3.5v4h4M10 12h5M10 16h5"/>',
-  about: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.75v.01"/>',
-  globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.5 3.4 5.3 3.4 8.5s-1 6-3.4 8.5c-2.4-2.5-3.4-5.3-3.4-8.5s1-6 3.4-8.5z"/>',
   chev: '<path d="M6 9l6 6 6-6"/>',
   back: '<path d="M15 5l-7 7 7 7"/>',
-  next: '<path d="M9 5l7 7-7 7"/>',
   copy: '<rect x="8.5" y="8.5" width="11" height="11"/><path d="M15.5 5.5V4.5h-11v11h1"/>',
   share: '<path d="M12 15V4M8 8l4-4 4 4"/><path d="M5 12v8h14v-8"/>',
   ext: '<path d="M8 16 16 8M9.5 8H16v6.5"/>',
-  install: '<path d="M12 4v11M8 11l4 4 4-4M5 20h14"/>',
 };
 const svg = (name, cls = '') => `<svg${cls ? ` class="${cls}"` : ''} viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ICON[name]}</svg>`;
 
@@ -213,21 +208,22 @@ function homeBody(lang) {
 <div class="pp" id="pp-${i}" role="region" aria-labelledby="pk-${i}-t"><p class="pp-k">${F.act}</p><p class="pp-act">${t.act}</p><dl class="pp-f"><dt>${F.provision}</dt><dd>${provText}</dd><dt>${F.register}</dt><dd>${reg}</dd>${onSite}</dl></div>`;
   }).join('\n');
   // A change to the ledger's wording is dated and recorded on the page, like a correction to a publication.
+  // Here the dated list is folded under the line that says when the ledger was amended, which opens it.
   const changes = site.ledgerCorrections || [];
-  const fix = amendments(changes, L.publicationCorrections, lang);
-  const amended = changes.length ? ` <a href="#corr-h">${fill(L.amended, { date: formatDate(changes[changes.length - 1].date, lang) })}</a>.` : '';
+  const amended = changes.length
+    ? `<details class="corr-fold" id="corr"><summary>${fill(L.amended, { date: formatDate(changes[changes.length - 1].date, lang) })}${svg('chev', 'chev')}</summary><section aria-labelledby="corr-h"><h2 class="sr" id="corr-h">${L.publicationCorrections}</h2><ol class="corr-list">${changes.map(c => `<li><time datetime="${c.date}">${formatDate(c.date, lang)}</time><p>${c[lang]}</p></li>`).join('')}</ol></section></details>`
+    : '';
   return `<div class="wrap wrap-home">
 <h1 class="thesis">${L.thesis}</h1>
 <section aria-labelledby="ledger-h"><h2 id="ledger-h" class="ledger-h">${L.ledgerHeading}</h2><p class="ledger-sub">${L.ledgerSub} <span class="ledger-cap">${L.fineCaption}</span></p>
 <div class="picker" data-picker style="--n:${ledger.length}">
 ${items}
 </div>
-<p class="ledger-note">${L.ledgerNote}${amended}</p></section>
+<div class="ledger-note"><p>${L.ledgerNote}</p>${amended}</div></section>
 <div class="latest">
 <section aria-labelledby="latest-pub-h"><h2 id="latest-pub-h" class="latest-label">${L.latestPublication}</h2><ul class="pubs">${pubItem(publications[0], lang)}</ul></section>
 <section aria-labelledby="latest-rec-h"><h2 id="latest-rec-h" class="latest-label">${L.latestRecord}</h2><ul class="records">${recordItem(records[0], lang)}</ul></section>
 </div>
-${fix.block}
 </div>`;
 }
 
@@ -238,7 +234,7 @@ function lawIndexBody(lang) {
     const list = laws.filter(l => l.country === c);
     const cards = list.map(law => {
       const t = law[lang];
-      const arts = law.articles.map(a => `<li><a class="art-link" href="${P.article(lang, law, a)}"><span class="art-link-n">${a[lang].article}</span><span class="art-link-h">${a[lang].heading}</span>${svg('next', 'art-link-go')}</a><p class="art-link-sum">${lawSum(a, lang)}</p></li>`).join('');
+      const arts = law.articles.map(a => `<li><a class="art-link" href="${P.article(lang, law, a)}"><span class="art-link-n">${a[lang].article}</span><span class="art-link-h">${a[lang].heading}</span></a><p class="art-link-sum">${lawSum(a, lang)}</p></li>`).join('');
       const tool = law.tool ? `<p class="pub-extra">${toolLink(lang)}</p>` : '';
       return `<li class="law-card"><h3 class="law-title">${t.title}</h3>${lang === 'en' ? `<p class="law-ar" lang="ar" dir="rtl">${law.title_ar}</p>` : ''}<p class="gaz">${t.gazette}</p><h4 class="arts-h">${L.lawArticles}</h4><ul class="arts">${arts}</ul>${tool}</li>`;
     }).join('');
@@ -398,17 +394,18 @@ function supportBody(lang) {
     [P.law(lang), L.nav.law, L.lawIntro],
     [P.register(lang), L.nav.register, brandIn(L.registerDescription, lang)],
     [P.publications(lang), L.nav.publications, L.publicationsIntro],
-  ].map(([href, title, text]) => `<li><a class="work-link" href="${href}"><span class="work-t">${title}</span><span class="work-s">${text}</span>${svg('next', 'go')}</a></li>`).join('');
-  const email = `<a href="mailto:${site.email}"${lang === 'ar' ? ' lang="en"' : ''}>${site.email}</a>`;
-  const mailto = `mailto:${site.email}?subject=${encodeURIComponent(strip(L.supportSubject))}`;
-  // Donations, while the campaign is live: what it is for, the button, what the money covers and who
+  ].map(([href, title, text]) => `<li><a class="work-link" href="${href}"><span class="work-t">${title}</span><span class="work-s">${text}</span></a></li>`).join('');
+  // Funding and partnership come first, by email, with the subject already written.
+  const email = `<a href="mailto:${site.email}?subject=${encodeURIComponent(strip(L.supportSubject))}"${lang === 'ar' ? ' lang="en"' : ''}>${site.email}</a>`;
+  // Donations, while the campaign is live: what it is for, the link, what the money covers and who
   // collects it, in the campaign's own words. A plain link, so nothing is loaded from the platform.
   const donate = site.donateUrl
-    ? `<section class="ask" aria-labelledby="donate-h"><h2 class="sec" id="donate-h">${L.donateHeading}</h2><p class="prose">${L.donateText}</p><p><a class="btn" href="${esc(site.donateUrl)}" hreflang="en"><span>${L.donateButton.replace('GoFundMe', latin('GoFundMe', lang))}</span>${svg('ext', 'ext')}</a></p><p class="prose dashes-h">${L.donateCovers}</p><ul class="dashes">${L.donateItems.map(x => `<li>${x}</li>`).join('')}</ul><p class="prose">${L.donateHow}</p></section>`
+    ? `<section class="ask" aria-labelledby="donate-h"><h2 class="sec" id="donate-h">${L.donateHeading}</h2><p class="prose">${L.donateText}</p><p class="prose dashes-h">${L.donateCovers}</p><ul class="dashes">${L.donateItems.map(x => `<li>${x}</li>`).join('')}</ul><p class="prose">${L.donateHow}</p><p class="ask-go"><a href="${esc(site.donateUrl)}" hreflang="en">${L.donateButton.replace('GoFundMe', latin('GoFundMe', lang))}</a></p></section>`
     : '';
   return `<div class="wrap"><h1 class="page-h">${L.supportHeading}</h1>
 <p class="prose lead">${L.thesis}</p>
-${donate}<section class="ask" aria-labelledby="ask-h"><h2 class="sec" id="ask-h">${L.supportContactHeading}</h2><p class="prose">${fill(L.supportContact, { email })}</p><p><a class="btn" href="${mailto}"><span>${L.supportWrite.replace(site.name, latin(site.name, lang))}</span></a></p></section>
+<section class="ask" aria-labelledby="ask-h"><h2 class="sec" id="ask-h">${L.supportContactHeading}</h2><p class="prose">${fill(L.supportContact, { email })}</p></section>
+${donate}
 <h2 class="sec">${L.supportWork}</h2><p class="prose">${brandIn(L.aboutDescription, lang)}</p><ul class="works">${work}</ul>
 <h2 class="sec">${L.supportStandards}</h2>${fragment('standards', lang)}
 <h2 class="sec">${L.followHeading}</h2><p class="prose">${L.follow}: <a href="${site.subscribeUrl}" hreflang="en">${L.subscribe}</a></p>
@@ -417,7 +414,7 @@ ${donate}<section class="ask" aria-labelledby="ask-h"><h2 class="sec" id="ask-h"
 
 function registerBody(lang) {
   const L = site[lang];
-  const files = `<a href="${DATA_CSV}" download${lang === 'ar' ? ' lang="en"' : ''}>CSV</a>${dot(lang)}<a href="${DATA_JSON}" download${lang === 'ar' ? ' lang="en"' : ''}>JSON</a>`;
+  const files = `<a href="${DATA_CSV}" download${lang === 'ar' ? ' lang="en"' : ''}>CSV</a> ${L.or} <a href="${DATA_JSON}" download${lang === 'ar' ? ' lang="en"' : ''}>JSON</a>`;
   const email = `<a href="mailto:${site.email}?subject=${encodeURIComponent(L.reportSubject)}"${lang === 'ar' ? ' lang="en"' : ''}>${site.email}</a>`;
   return `<div class="wrap">
 <h1 class="page-h">${L.registerHeading}</h1>
@@ -511,7 +508,6 @@ function aboutBody(lang) {
 
 <div class="about-body">
 ${fragment('about', lang).replace('<!--standards-->', fragment('standards', lang))}
-<h2 class="sec" id="app">${L.appHeading}</h2><p class="prose">${L.appText}</p><ul class="plain steps">${L.appSteps.map(x => `<li>${x}</li>`).join('')}</ul><p><button class="install" type="button" hidden>${svg('install')}${L.install}</button></p>
 <h2 class="sec" id="privacy">${L.privacyHeading}</h2><p class="prose">${L.privacyText}</p>
 <h2 class="sec" id="accessibility">${L.accessHeading}</h2><p class="prose">${fill(L.accessText, { email: `<a href="mailto:${site.email}"${lang === 'ar' ? ' lang="en"' : ''}>${site.email}</a>` })}</p>
 </div></div></div>`;
@@ -521,48 +517,16 @@ const notFoundBody = () => `<div class="wrap"><h1 class="page-h">Not found</h1><
 
 const offlineBody = () => `<div class="wrap"><h1 class="page-h">${site.en.offlineHeading}</h1><div class="about-grid"><p class="prose lead">${site.en.offlineText}<br><bdi lang="ar">${site.ar.offlineText}</bdi></p><div class="about-body"><p class="prose way"><a href="/">${site.en.home}</a></p><p class="prose way"><a href="/ar/" lang="ar">${site.ar.home}</a></p></div></div></div>`;
 
-// ---------------------------------------------------------- sidebar sections
+// ------------------------------------------------------------- the sections
 
-function subNav(section, pg) {
-  const lang = pg.lang;
-  const L = site[lang];
-  const cur = href => (pg.path === href ? ' aria-current="page"' : '');
-  if (section === 'law') {
-    return `<ul class="sub">${[...new Set(laws.map(l => l.country))].map(c => {
-      const list = laws.filter(l => l.country === c);
-      return `<li class="grp">${list[0][lang].country}</li>` + list.flatMap(law => law.articles.map(a => {
-        const href = P.article(lang, law, a);
-        const inner = pg.path === href && pg.terms
-          ? `<ul class="terms">${pg.terms.map(x => `<li><a href="#${x.id}"${x.shared ? ' class="sh-t"' : ''}>${x.label}</a></li>`).join('')}<li class="terms-key">${L.tocShared}</li></ul>`
-          : '';
-        return `<li><a href="${href}"${cur(href)}>${law[lang].number}<small>${a[lang].article}${comma(lang)}${a[lang].heading}</small></a>${inner}</li>`;
-      }).concat(law.tool ? `<li><a href="${P.xray(lang)}"${cur(P.xray(lang))}>${latin(site.xrayName, lang)}<small>${L.xray.nav}</small></a></li>` : [])).join('');
-    }).join('')}</ul>`;
-  }
-  if (section === 'register') {
-    return `<ul class="sub">${records.slice(0, 12).map(r => `<li><a href="${P.record(lang, r)}"${cur(P.record(lang, r))}>${ref(r.id, lang)}<small>${r[lang].summary}</small></a></li>`).join('')}</ul>`;
-  }
-  if (section === 'publications') {
-    return `<ul class="sub">${publications.map(p => `<li><a href="${P.publication(lang, p)}"${cur(P.publication(lang, p))}>${pubTitle(p, lang)}<small>${p[lang].series}</small></a></li>`).join('')}</ul>`;
-  }
-  return '';
-}
-
-function sideNav(pg) {
+// Words, in one row at the top of every page: Law, Case Register, Publications and About.
+// The section a page belongs to is underlined. Support and the other language sit above, smaller.
+function siteNav(pg) {
   const L = site[pg.lang];
-  return `<nav class="side-nav" aria-label="${L.siteNav}"><ul>${SECTIONS.map(k => {
+  return `<nav class="nav" aria-label="${L.siteNav}"><ul>${SECTIONS.map(k => {
     const href = P[k](pg.lang);
     const cur = pg.path === href ? ' aria-current="page"' : pg.section === k ? ' aria-current="true"' : '';
-    return `<li><a class="top-a" href="${href}"${cur}>${svg(k, 'ico')}<span>${L.nav[k]}</span></a>${pg.section === k ? subNav(k, pg) : ''}</li>`;
-  }).join('')}</ul></nav>`;
-}
-
-function tabBar(pg) {
-  const L = site[pg.lang];
-  return `<nav class="tabs" aria-label="${L.siteNav}"><ul>${SECTIONS.map(k => {
-    const href = P[k](pg.lang);
-    const cur = pg.path === href ? ' aria-current="page"' : pg.section === k ? ' aria-current="true"' : '';
-    return `<li><a href="${href}"${cur}>${svg(k)}<span>${L.tabs[k]}</span></a></li>`;
+    return `<li><a href="${href}"${cur}>${L.nav[k]}</a></li>`;
   }).join('')}</ul></nav>`;
 }
 
@@ -645,30 +609,25 @@ function layout(pg) {
     ...(pg.jsonld || []).map(j => `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', ...j }).replace(/</g, '\\u003c')}</script>`),
   ].filter(Boolean).join('');
 
-  const langLink = pg.alt
-    ? cls => `<a class="lang${cls}" href="${pg.alt}" lang="${o}" hreflang="${o}">${cls ? svg('globe') : ''}${site[o].langName}</a>`
-    : () => '';
-  const install = `<button class="install" type="button" hidden>${svg('install')}${L.install}</button>`;
-  const onSupport = pg.path === P.support(lang) ? ' aria-current="page"' : '';
-  // While a campaign is live the way to the Support page says Donate, and is filled.
-  const ask = site.donateUrl ? L.donate : L.support;
-  const askShort = site.donateUrl ? L.donate : L.supportShort;
-  const give = site.donateUrl ? ' give' : '';
+  const langLink = pg.alt ? `<a class="lang" href="${pg.alt}" lang="${o}" hreflang="${o}">${site[o].langName}</a>` : '';
   const next = pg.next
-    ? `<div class="wrap"><nav class="next" aria-label="${L.next}"><a href="${pg.next.path}"><span class="next-k">${L.next}</span><span class="next-t">${pg.next.title}</span><span class="next-s">${pg.next.text}</span>${svg('next', 'go')}</a></nav></div>`
+    ? `<div class="wrap"><nav class="next" aria-label="${L.next}"><a href="${pg.next.path}"><span class="next-k">${L.next}</span><span class="next-t">${pg.next.title}</span><span class="next-s">${pg.next.text}</span></a></nav></div>`
     : '';
+  // The mark is Animal Crime Bureau's own, drawn at the size it was made to be read at. Its name sits beside it.
+  const mark = (w, h) => `<img class="mark-img" src="/assets/img/acb-logo.svg" width="${w}" height="${h}" alt="">`;
+  const name = `<span class="mark-name"${lang === 'ar' ? ' lang="en"' : ''}>${site.name}</span>`;
   const contact = `<p><a href="mailto:${site.email}"${lang === 'ar' ? ' lang="en"' : ''}>${site.email}</a></p><p class="links">${site.social.map(s => `<a href="${s.url}"${lang === 'ar' ? ' lang="en"' : ''}>${s.name}</a>`).join('')}</p>`;
+  const sections = `<ul class="foot-nav">${FOOT_SECTIONS.map(k => `<li><a href="${P[k](lang)}">${L.nav[k]}</a></li>`).join('')}</ul>`;
+  const onSupport = pg.path === P.support(lang) ? ' aria-current="page"' : '';
 
   return `<!doctype html>
 <!-- Generated by tools/build.mjs from src/. Edit the source and build again; changes made here are lost. -->
 <html lang="${lang}"${lang === 'ar' ? ' dir="rtl"' : ''}><head>${head}</head><body><a class="skip" href="#main">${L.skip}</a>
 <div class="app">
-<header class="top"><a class="brand" href="${P.home(lang)}"><img src="/assets/img/acb-logo.svg" width="27" height="26" alt="">${brandName(lang)}</a><span class="top-end"><a class="top-cta${give}" href="${P.support(lang)}"${onSupport}>${askShort}</a>${langLink('')}</span></header>
-<header class="side"><a class="brand" href="${P.home(lang)}"><img src="/assets/img/acb-logo.svg" width="27" height="26" alt="">${brandName(lang)}</a>${langLink(' lang-side')}${sideNav(pg)}<a class="cta${give}" href="${P.support(lang)}"${onSupport}>${ask}${svg('next', 'go')}</a><div class="side-foot">${install}</div></header>
-<main id="main"${pg.cls ? ` class="${pg.cls}"` : ''}>${pg.noindex ? '' : `<p class="print-src">${latin(site.name, lang)}${dot(lang)}${latin(url, lang)}</p>`}${pg.body}${next}</main>
-<footer class="foot"><div class="wrap"><p class="foot-brand"${lang === 'ar' ? ' lang="en"' : ''}>${site.name}</p><p>${L.tagline}</p>${contact}<p class="foot-more"><a href="${P.support(lang)}">${ask}</a>${vacanciesOpen ? `<a href="${P.vacancies(lang)}">${L.vacanciesHeading}</a>` : ''}<a href="${site.subscribeUrl}" hreflang="en">${L.follow}</a><a href="${P.about(lang)}#privacy">${L.privacyHeading}</a><a href="${P.about(lang)}#accessibility">${L.accessHeading}</a></p><p class="foot-install">${install}</p></div></footer>
+<header class="mast"><div class="mast-in"><p class="util"><a href="${P.support(lang)}"${onSupport}>${L.nav.support}</a>${langLink}</p><a class="mark" href="${P.home(lang)}">${mark(56, 55)}<span class="mark-txt">${name}<span class="mark-tag">${L.tagline}</span></span></a>${siteNav(pg)}</div></header>
+<main id="main"${pg.cls ? ` class="${pg.cls}"` : ''}>${pg.noindex ? '' : `<p class="print-src">${latin(url, lang)}</p>`}${pg.body}${next}</main>
+<footer class="foot"><div class="wrap"><a class="mark foot-mark" href="${P.home(lang)}">${mark(40, 39)}${name}</a><p class="foot-tag">${L.tagline}</p>${sections}${contact}<p class="foot-more">${vacanciesOpen ? `<a href="${P.vacancies(lang)}">${L.vacanciesHeading}</a>` : ''}<a href="${site.subscribeUrl}" hreflang="en">${L.follow}</a><a href="${P.about(lang)}#privacy">${L.privacyHeading}</a><a href="${P.about(lang)}#accessibility">${L.accessHeading}</a></p></div></footer>
 </div>
-${tabBar(pg)}
 </body></html>
 `;
 }
@@ -790,6 +749,9 @@ function validate() {
   }
   for (const [key, prov] of Object.entries(provisions)) need(prov.en?.trim() && prov.ar?.trim(), `provisions.json, ${key}: needs English and Arabic`);
   dated(site.ledgerCorrections, 'site.json, ledgerCorrections');
+  // The masthead and the footer name every section, and the masthead says what Animal Crime Bureau is.
+  for (const k of FOOT_SECTIONS) need(site.en.nav?.[k]?.trim() && site.ar.nav?.[k]?.trim(), `site.json: "nav.${k}" is needed in English and Arabic`);
+  for (const key of ['tagline', 'or', 'siteNav']) need(site.en[key]?.trim() && site.ar[key]?.trim(), `site.json: "${key}" is needed in English and Arabic`);
   for (const key of ['reportHeading', 'reportText', 'reportFiles', 'reportNote', 'reportSubject', 'privacyHeading', 'privacyText', 'accessHeading', 'accessText']) {
     need(site.en[key]?.trim() && site.ar[key]?.trim(), `site.json: "${key}" is needed in English and Arabic`);
   }
@@ -798,7 +760,7 @@ function validate() {
   need(!site.donateUrl || /^https:\/\/[^\s"<>]+$/.test(site.donateUrl), `site.json: "donateUrl" should be the campaign's full address, starting with https://`);
   need(!site.googleSiteVerification || /^[A-Za-z0-9_-]{20,100}$/.test(site.googleSiteVerification), `site.json: "googleSiteVerification" should be only the content of Google's tag, without the tag around it`);
   // The two languages say the same about the campaign: the same texts, and as many things the money covers.
-  for (const key of ['donate', 'donateHeading', 'donateText', 'donateButton', 'donateCovers', 'donateHow', 'donateDescription']) {
+  for (const key of ['donateHeading', 'donateText', 'donateButton', 'donateCovers', 'donateHow', 'donateDescription']) {
     need(!site.donateUrl || (site.en[key]?.trim() && site.ar[key]?.trim()), `site.json: "${key}" is needed in English and Arabic while "donateUrl" is set`);
   }
   const covers = [site.en.donateItems, site.ar.donateItems].map(list => (Array.isArray(list) ? list.filter(x => String(x).trim()).length : 0));
@@ -908,7 +870,7 @@ export function pages() {
           key: `article:${law.id}/${a.n}`, lang, section: 'law', path, alt: P.article(o, law, a), cls: 'law',
           peek: { title: `${law[lang].number}${comma(lang)}${a[lang].article}`, text: lawSum(a, lang) },
           title: titled(`${a[lang].article}${comma(lang)}${law[lang].title}`),
-          description: strip(lawSum(a, lang)), body: articleBody(law, a, lang), terms: terms(html, lang),
+          description: strip(lawSum(a, lang)), body: articleBody(law, a, lang),
           card: { key: `law-${law.id}-${a.n}`, kicker: `${law[lang].country}${dot(lang)}${law[lang].number}`, title: `${a[lang].article}${comma(lang)}${a[lang].heading}`, sub: lawSum(a, lang), bars: a.measure ? terms(html, lang).map(x => share(a.measure[x.id])) : null },
           jsonld: [
             {
