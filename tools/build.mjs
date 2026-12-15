@@ -429,7 +429,7 @@ function registerBody(lang) {
 ${fragment('register-intro', lang)}
 <h2 class="sec">${L.recordsHeading}</h2><ul class="records">${records.map(r => recordItem(r, lang)).join('')}</ul>
 ${fragment('register-method', lang)}
-<section aria-labelledby="report-h"><h2 class="sec" id="report-h">${L.reportHeading}</h2><p class="prose dashes-h">${fill(L.reportText, { email })}</p><ul class="dashes">${L.reportItems.map(x => `<li>${x}</li>`).join('')}</ul><p class="prose">${L.reportFiles}</p><p class="prose">${L.reportNote}</p></section>
+<section aria-labelledby="report-h"><h2 class="sec" id="report-h">${L.reportHeading}</h2><p class="prose dashes-h">${fill(L.reportText, { email })}</p><ul class="dashes">${L.reportItems.map(x => `<li>${x}</li>`).join('')}</ul><p class="prose">${L.reportFiles} ${L.reportSafety}</p><p class="prose">${L.reportPrivacy}</p><p class="prose">${L.reportNote}</p></section>
 <h2 class="sec">${L.dataHeading}</h2><p class="prose">${L.dataText} ${files}</p><p class="prose">${L.dataLicence}</p>${site.registerDoi ? doiLine(site.registerDoi, lang) : ''}
 <p class="updated">${L.registerUpdated}</p>
 </div>`;
@@ -778,7 +778,7 @@ function validate() {
   for (const k of FOOT_SECTIONS) need(site.en.nav?.[k]?.trim() && site.ar.nav?.[k]?.trim(), `site.json: "nav.${k}" is needed in English and Arabic`);
   for (const key of ['tagline', 'or', 'siteNav', 'accessReviewed', 'onSubstack', 'summaryHeading']) need(site.en[key]?.trim() && site.ar[key]?.trim(), `site.json: "${key}" is needed in English and Arabic`);
   need(isDate(site.accessReviewed), 'site.json: "accessReviewed" should be the day the accessibility statement was last checked, like 2026-12-14');
-  for (const key of ['reportHeading', 'reportText', 'reportFiles', 'reportNote', 'reportSubject', 'privacyHeading', 'privacyText', 'accessHeading', 'accessText']) {
+  for (const key of ['reportHeading', 'reportText', 'reportSafety', 'reportFiles', 'reportPrivacy', 'reportNote', 'reportSubject', 'privacyHeading', 'privacyText', 'accessHeading', 'accessText']) {
     need(site.en[key]?.trim() && site.ar[key]?.trim(), `site.json: "${key}" is needed in English and Arabic`);
   }
   const asked = [site.en.reportItems, site.ar.reportItems].map(list => (Array.isArray(list) ? list.filter(x => String(x).trim()).length : 0));
