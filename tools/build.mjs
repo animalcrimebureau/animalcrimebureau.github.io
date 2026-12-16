@@ -494,11 +494,15 @@ function publicationBody(p, lang) {
   // Once a publication has a DOI, its citation leads to it.
   // Until then it leads to the publication's page on this site, in the language the citation is in.
   const at = p.doi ? doiUrl(p.doi) : ORIGIN + P.publication(arabic ? 'ar' : 'en', p);
+  // A paper with a named author is cited under the author's name, with Animal Crime Bureau as the series it belongs to.
+  const by = p.author
+    ? { en: `${p.author}, `, enSeries: `${site.name} ${t.series}`, ar: `${latin(p.author, lang)}، `, arSeries: `${latin(site.name, lang)}، ${t.series}` }
+    : { en: `${site.name}, `, enSeries: t.series, ar: `${latin(site.name, lang)}، `, arSeries: t.series };
   const citation = lang === 'ar'
     ? (arabic
-      ? `${latin(site.name, lang)}، ${p.ar.title}: ${p.ar.subtitle}، ${t.series}، ${ref(p.ref, lang)}، ${t.date}. ${latin(at, lang)}`
-      : `${latin(site.name, lang)}، ${latin(full, lang)}، ${t.series}، ${ref(p.ref, lang)}، ${t.date} (${L.inEnglish}). ${latin(at, lang)}`)
-    : `${site.name}, ${full}, ${t.series}, ${ref(p.ref, lang)}, ${t.date}. ${at}`;
+      ? `${by.ar}${p.ar.title}: ${p.ar.subtitle}، ${by.arSeries}، ${ref(p.ref, lang)}، ${t.date}. ${latin(at, lang)}`
+      : `${by.ar}${latin(full, lang)}، ${by.arSeries}، ${ref(p.ref, lang)}، ${t.date} (${L.inEnglish}). ${latin(at, lang)}`)
+    : `${by.en}${full}, ${by.enSeries}, ${ref(p.ref, lang)}, ${t.date}. ${at}`;
   // The document itself is read from this site, in the page's language where it was issued in it; Substack carries the web edition.
   const own = fileOf(p, lang) || fileOf(p, 'en');
   const english = lang === 'ar' ? ` <span class="btn-note">(${L.inEnglish})</span>` : '';
@@ -707,6 +711,7 @@ function validate() {
     slugs.add(p.slug);
     for (const k of ['ref', 'title', 'subtitle', 'url', 'language']) need(p[k]?.trim(), `${where}: "${k}" is missing`);
     need(isDate(p.date), `${where}: "date" should look like 2026-10`);
+    need(p.author === undefined || (typeof p.author === 'string' && p.author.trim() && !/[<>]/.test(p.author)), `${where}: "author", where given, should be the author's name as it appears on the publication`);
     both(p, ['series', 'date'], where);
     for (const l of ['en', 'ar']) {
       const sum = p[l]?.summary;
@@ -967,7 +972,7 @@ export function pages() {
       // there, so that an index of papers lists each edition once.
       const issued = (p.files || []).length ? p.files.map(f => f.lang) : [p.language];
       const meta = !issued.includes(lang) ? '' : [
-        ['citation_title', full], ['citation_author', site.name], ['citation_publication_date', p.date.slice(0, 4)],
+        ['citation_title', full], ['citation_author', p.author || site.name], ['citation_publication_date', p.date.slice(0, 4)],
         ['citation_technical_report_institution', site.name], ['citation_technical_report_number', p.ref],
         ['citation_language', file ? file.lang : p.language], ['citation_fulltext_html_url', p.url], ['citation_abstract_html_url', ORIGIN + path],
         ...(file ? [['citation_pdf_url', ORIGIN + file.path]] : []),
@@ -982,7 +987,7 @@ export function pages() {
         jsonld: [
           {
             '@type': 'Report', name: full, headline: title, alternativeHeadline: subtitle, reportNumber: p.ref, datePublished: p.date,
-            inLanguage: (p.files || []).length ? p.files.map(f => f.lang) : p.language, url: ORIGIN + P.publication(arabic ? 'ar' : 'en', p), mainEntityOfPage: ORIGIN + path, author: ORG_REF, publisher: ORG_REF,
+            inLanguage: (p.files || []).length ? p.files.map(f => f.lang) : p.language, url: ORIGIN + P.publication(arabic ? 'ar' : 'en', p), mainEntityOfPage: ORIGIN + path, author: p.author ? { '@type': 'Person', name: p.author } : ORG_REF, publisher: ORG_REF,
             ...(p.licence ? { license: LICENCES[p.licence] } : {}),
             ...(summaryOf(p, lang) ? { abstract: summaryOf(p, lang).text.join('\n\n') } : {}),
             ...(p.doi ? { identifier: { '@type': 'PropertyValue', propertyID: 'DOI', value: p.doi } } : {}),

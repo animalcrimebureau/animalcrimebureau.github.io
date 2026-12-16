@@ -1,5 +1,37 @@
 [
   {
+    "slug": "working-paper-3",
+    "ref": "ACB/WP/003",
+    "date": "2026-12",
+    "language": "en",
+    "author": "Aeshah El-Morsy",
+    "url": "https://animalcrimebureau.substack.com/p/the-ranks-of-animals",
+    "title": "The Ranks of Animals",
+    "subtitle": "Ownership and Use in the Animal-Killing Provisions of Egypt’s Penal Code since 1883",
+    "en": {
+      "series": "Working Paper No. 3",
+      "date": "December 2026"
+    },
+    "ar": {
+      "series": "ورقة العمل رقم ٣",
+      "date": "ديسمبر ٢٠٢٦",
+      "title": "مراتب الحيوان",
+      "subtitle": "الملكية والمنفعة في مواد قتل الحيوان بقانون العقوبات المصري منذ ١٨٨٣"
+    },
+    "files": [
+      {
+        "lang": "en",
+        "path": "/publications/working-paper-3/ACB-WP-003-en.pdf",
+        "pages": 4
+      },
+      {
+        "lang": "ar",
+        "path": "/publications/working-paper-3/ACB-WP-003-ar.pdf",
+        "pages": 4
+      }
+    ]
+  },
+  {
     "slug": "field-note-2",
     "ref": "ACB/FN/002",
     "date": "2026-11",
