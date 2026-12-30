@@ -144,7 +144,7 @@ function recordItem(r, lang) {
 
 // A publication's file in one language, and whether it was issued in Arabic.
 const fileOf = (p, lang) => (p.files || []).find(f => f.lang === lang);
-const inArabic = p => Boolean(p.onPage || fileOf(p, 'ar'));
+const inArabic = p => Boolean(fileOf(p, 'ar'));
 // On Arabic pages a publication issued in Arabic carries its Arabic title; the others keep their English one.
 const pubTitle = (p, lang) => (lang === 'ar' && p.ar.title ? p.ar.title : latin(p.title, lang));
 const pubSubtitle = (p, lang) => (lang === 'ar' && p.ar.subtitle ? p.ar.subtitle : latin(p.subtitle, lang));
@@ -480,10 +480,6 @@ function publicationBody(p, lang) {
       const { law, a } = articleByKey[x.law];
       return `<li><a href="${P.article(lang, law, a)}">${fill(L.relatedLaw, { article: a[lang].article, law: law[lang].title })}</a></li>`;
     }
-    if (x.paper) {
-      const q = pubBySlug[x.paper];
-      return `<li><a href="${P.publication(lang, q)}">${pubTitle(q, lang)}</a>${comma(lang)}${q[lang].series}</li>`;
-    }
     const r = recordById[x.record];
     return `<li><a href="${P.record(lang, r)}">${fill(L.relatedRecord, { ref: ref(r.id, lang) })}</a></li>`;
   }).join('');
@@ -514,22 +510,6 @@ function publicationBody(p, lang) {
   const cta = own
     ? `<p class="pub-cta">${pdf(own, L.readPdf)}</p><ul class="plain pub-more">${p.files.filter(f => f !== own).map(f => `<li>${pdf(f, L.alsoIn[f.lang])}</li>`).join('')}<li><a href="${p.url}" hreflang="${p.language}">${L.onSubstack}</a></li></ul>`
     : `<p class="pub-cta"><a class="btn" href="${p.url}" hreflang="${p.language}">${L.onSubstack}</a></p>`;
-  // A publication whose text is on this site is read on its own page: its text, its pictures where the text
-  // speaks of them and its sources, from src/fragments, then the PDF editions for citing.
-  if (p.onPage) {
-    const files = (p.files || []).map(f => `<li>${pdf(f, L.pdfOf[f.lang])}</li>`).join('');
-    const web = p.url ? `<li><a href="${p.url}" hreflang="en">${L.onSubstack}</a></li>` : '';
-    return `<div class="wrap">
-${back(P.publications(lang), L.publicationsHeading)}
-<article class="pub-page paper" aria-labelledby="h-pub"><p class="series">${seriesLine(p, lang)}</p><h1 class="pub-h" id="h-pub">${pubTitle(p, lang)}</h1><p class="pub-lead">${pubSubtitle(p, lang)}</p><p class="byline">${latin(p.author || site.name, lang)}${p.published ? `${comma(lang)}<time datetime="${p.published}">${formatDate(p.published, lang)}</time>` : ''}</p>${fix.note}
-<div class="paper-text" data-close="${L.close}">
-${fragment(p.slug, lang)}
-</div>
-${files || web ? `<ul class="plain pub-more">${files}${web}</ul>` : ''}${p.doi ? doiLine(p.doi, lang) : ''}
-${rel ? `<h2 class="sec">${L.onSite}</h2><ul class="plain rel">${rel}</ul>` : ''}${fix.block}</article>
-${citeBlock(L.citePublication, citation, lang)}
-</div>`;
-  }
   return `<div class="wrap">
 ${back(P.publications(lang), L.publicationsHeading)}
 <article class="pub-page" aria-labelledby="h-pub"><p class="series">${seriesLine(p, lang)}</p><h1 class="pub-h" id="h-pub">${pubTitle(p, lang)}</h1><p class="pub-lead">${pubSubtitle(p, lang)}</p>${fix.note}
@@ -576,7 +556,7 @@ let jsVersion = '';
 const JS_FLAG = "document.documentElement.className+=' js'";
 const SPECULATION = JSON.stringify({
   prerender: [{
-    where: { and: [{ href_matches: '/*' }, { not: { href_matches: '/data/*' } }, { not: { href_matches: '/*.pdf' } }, { not: { href_matches: '/*.webp' } }, { not: { selector_matches: '[download]' } }] },
+    where: { and: [{ href_matches: '/*' }, { not: { href_matches: '/data/*' } }, { not: { href_matches: '/*.pdf' } }, { not: { selector_matches: '[download]' } }] },
     eagerness: 'moderate',
   }],
 });
@@ -729,12 +709,8 @@ function validate() {
     need(/^[a-z0-9-]+$/.test(p.slug || ''), `${where}: the slug should be lowercase words joined by hyphens`);
     need(!slugs.has(p.slug), `${where}: this slug is used twice`);
     slugs.add(p.slug);
-    for (const k of ['ref', 'title', 'subtitle', 'language']) need(p[k]?.trim(), `${where}: "${k}" is missing`);
-    // A publication read on its own page may have no other address; the rest are read on Substack.
-    need(p.url?.trim() || p.onPage, `${where}: "url" is missing`);
-    for (const l of p.onPage ? LANGS : []) need(existsSync(join(ROOT, `src/fragments/${p.slug}.${l}.html`)), `${where}: its text, src/fragments/${p.slug}.${l}.html, is missing`);
+    for (const k of ['ref', 'title', 'subtitle', 'url', 'language']) need(p[k]?.trim(), `${where}: "${k}" is missing`);
     need(isDate(p.date), `${where}: "date" should look like 2026-10`);
-    need(p.published === undefined || (isDate(p.published) && p.published.length === 10 && p.published.startsWith(p.date)), `${where}: "published" should be the day, like 2026-12-31, in the month of "date"`);
     need(p.author === undefined || (typeof p.author === 'string' && p.author.trim() && !/[<>]/.test(p.author)), `${where}: "author", where given, should be the author's name as it appears on the publication`);
     both(p, ['series', 'date'], where);
     for (const l of ['en', 'ar']) {
@@ -743,7 +719,7 @@ function validate() {
       need(Array.isArray(sum) && sum.length && sum.every(x => typeof x === 'string' && x.trim() && !/[<>]/.test(x)), `${where}: "${l}.summary" should be the publication's own summary, word for word, one paragraph per item, with no markup`);
     }
     need(!p.ar?.summary || inArabic(p), `${where}: an Arabic summary needs an Arabic edition`);
-    for (const x of p.related || []) need(x.law ? articleByKey[x.law] : x.paper ? pubBySlug[x.paper] : recordById[x.record], `${where}: related ${x.law ? `article "${x.law}"` : x.paper ? `publication "${x.paper}"` : `record "${x.record}"`} does not exist`);
+    for (const x of p.related || []) need(x.law ? articleByKey[x.law] : recordById[x.record], `${where}: related ${x.law ? `article "${x.law}"` : `record "${x.record}"`} does not exist`);
     dated(p.corrections, where);
     for (const f of p.files || []) {
       need(LANGS.includes(f.lang) && Number.isInteger(f.pages) && f.pages > 0, `${where}: each file needs a "lang" of en or ar and its number of "pages"`);
@@ -805,7 +781,7 @@ function validate() {
   dated(site.ledgerCorrections, 'site.json, ledgerCorrections');
   // The masthead and the footer name every section, and the masthead says what Animal Crime Bureau is.
   for (const k of FOOT_SECTIONS) need(site.en.nav?.[k]?.trim() && site.ar.nav?.[k]?.trim(), `site.json: "nav.${k}" is needed in English and Arabic`);
-  for (const key of ['tagline', 'or', 'siteNav', 'accessReviewed', 'onSubstack', 'summaryHeading', 'close']) need(site.en[key]?.trim() && site.ar[key]?.trim(), `site.json: "${key}" is needed in English and Arabic`);
+  for (const key of ['tagline', 'or', 'siteNav', 'accessReviewed', 'onSubstack', 'summaryHeading']) need(site.en[key]?.trim() && site.ar[key]?.trim(), `site.json: "${key}" is needed in English and Arabic`);
   need(isDate(site.accessReviewed), 'site.json: "accessReviewed" should be the day the accessibility statement was last checked, like 2026-12-14');
   for (const key of ['reportHeading', 'reportText', 'reportSafety', 'reportFiles', 'reportPrivacy', 'reportNote', 'reportSubject', 'privacyHeading', 'privacyText', 'accessHeading', 'accessText']) {
     need(site.en[key]?.trim() && site.ar[key]?.trim(), `site.json: "${key}" is needed in English and Arabic`);
@@ -994,11 +970,11 @@ export function pages() {
       const file = fileOf(p, lang) || fileOf(p, 'en');
       // Scholarly metadata goes on the page of each language the publication was issued in, and only
       // there, so that an index of papers lists each edition once.
-      const issued = p.onPage ? LANGS : (p.files || []).length ? p.files.map(f => f.lang) : [p.language];
+      const issued = (p.files || []).length ? p.files.map(f => f.lang) : [p.language];
       const meta = !issued.includes(lang) ? '' : [
         ['citation_title', full], ['citation_author', p.author || site.name], ['citation_publication_date', p.date.slice(0, 4)],
         ['citation_technical_report_institution', site.name], ['citation_technical_report_number', p.ref],
-        ['citation_language', p.onPage ? lang : file ? file.lang : p.language], ['citation_fulltext_html_url', p.onPage ? ORIGIN + path : p.url], ['citation_abstract_html_url', ORIGIN + path],
+        ['citation_language', file ? file.lang : p.language], ['citation_fulltext_html_url', p.url], ['citation_abstract_html_url', ORIGIN + path],
         ...(file ? [['citation_pdf_url', ORIGIN + file.path]] : []),
         ...(p.doi ? [['citation_doi', p.doi]] : []),
       ].map(([n, c]) => `<meta name="${n}" content="${esc(c)}">`).join('');
@@ -1010,12 +986,12 @@ export function pages() {
         card: { key: `publication-${p.slug}`, kicker: `${p[lang].series}${comma(lang)}${p.ref}`, title, sub: subtitle, latinTitle: !arabic },
         jsonld: [
           {
-            '@type': 'Report', name: full, headline: title, alternativeHeadline: subtitle, reportNumber: p.ref, datePublished: p.published || p.date,
-            inLanguage: p.onPage ? lang : (p.files || []).length ? p.files.map(f => f.lang) : p.language, url: ORIGIN + P.publication(arabic ? 'ar' : 'en', p), mainEntityOfPage: ORIGIN + path, author: p.author ? { '@type': 'Person', name: p.author } : ORG_REF, publisher: ORG_REF,
+            '@type': 'Report', name: full, headline: title, alternativeHeadline: subtitle, reportNumber: p.ref, datePublished: p.date,
+            inLanguage: (p.files || []).length ? p.files.map(f => f.lang) : p.language, url: ORIGIN + P.publication(arabic ? 'ar' : 'en', p), mainEntityOfPage: ORIGIN + path, author: p.author ? { '@type': 'Person', name: p.author } : ORG_REF, publisher: ORG_REF,
             ...(p.licence ? { license: LICENCES[p.licence] } : {}),
             ...(summaryOf(p, lang) ? { abstract: summaryOf(p, lang).text.join('\n\n') } : {}),
             ...(p.doi ? { identifier: { '@type': 'PropertyValue', propertyID: 'DOI', value: p.doi } } : {}),
-            ...(p.doi || p.url ? { sameAs: p.doi ? [doiUrl(p.doi), p.url].filter(Boolean) : p.url } : {}),
+            sameAs: p.doi ? [doiUrl(p.doi), p.url] : p.url,
             ...((p.files || []).length ? { encoding: p.files.map(f => ({ '@type': 'MediaObject', contentUrl: ORIGIN + f.path, encodingFormat: 'application/pdf', inLanguage: f.lang })) } : {}),
           },
           crumbs(lang, [home, [L.nav.publications, P.publications(lang)], [title, path]]),
