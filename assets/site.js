@@ -84,6 +84,53 @@
     });
   });
 
+  // A photographed document: a tap opens the whole sheet over the page, a second brings it up to be read.
+  // Without this script the same link opens the photograph itself.
+  var text = d.querySelector('.paper-text');
+  if (text && window.HTMLDialogElement) {
+    var sheet, close, photo;
+    text.addEventListener('click', function (e) {
+      var link = e.target.closest('[data-sheet]');
+      if (!link || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      e.preventDefault();
+      if (!sheet) {
+        sheet = d.createElement('dialog');
+        sheet.className = 'sheet';
+        close = d.createElement('button');
+        close.type = 'button';
+        close.textContent = text.getAttribute('data-close');
+        close.addEventListener('click', function () { sheet.close(); });
+        // The Back button of the phone closes the sheet and stays on the page.
+        sheet.addEventListener('close', function () { if (history.state && history.state.sheet) history.back(); });
+        window.addEventListener('popstate', function () { if (sheet.open) sheet.close(); });
+        photo = d.createElement('img');
+        photo.addEventListener('click', function (ev) {
+          var box = photo.getBoundingClientRect();
+          var x = (ev.clientX - box.left) / box.width;
+          var y = (ev.clientY - box.top) / box.height;
+          if (sheet.classList.toggle('near')) {
+            // Keep the place that was tapped in the middle of the screen.
+            box = photo.getBoundingClientRect();
+            sheet.scrollBy({ left: box.left + x * box.width - sheet.clientWidth / 2, top: box.top + y * box.height - sheet.clientHeight / 2, behavior: 'instant' });
+          }
+        });
+        var frame = d.createElement('div');
+        frame.appendChild(photo);
+        sheet.appendChild(close);
+        sheet.appendChild(frame);
+        d.body.appendChild(sheet);
+      }
+      var small = link.querySelector('img') || link.closest('figure').querySelector('.shot img');
+      sheet.classList.remove('near');
+      photo.src = small.currentSrc || small.src;
+      photo.alt = small.alt;
+      sheet.setAttribute('aria-label', small.alt);
+      sheet.showModal();
+      sheet.scrollTo(0, 0);
+      try { history.pushState({ sheet: true }, ''); } catch (err) { /* a saved copy of the page has no history of its own */ }
+    });
+  }
+
   // Old links to a record on the register page open the record's own page.
   if (d.querySelector('main.register') && /^#ACB-\d{4}-\d{3}$/.test(location.hash)) {
     location.replace(location.pathname + location.hash.slice(1) + '/');
