@@ -1,5 +1,43 @@
 [
   {
+    "slug": "working-paper-4",
+    "ref": "ACB/WP/004",
+    "date": "2026-12",
+    "published": "2026-12-31",
+    "language": "ar",
+    "author": "Aeshah El-Morsy",
+    "onPage": true,
+    "title": "The Grey-Haired Man",
+    "subtitle": "Whose Were the Pigeons of Denshawai, 1906",
+    "en": {
+      "series": "Working Paper No. 4",
+      "date": "December 2026"
+    },
+    "ar": {
+      "series": "ورقة العمل رقم ٤",
+      "date": "ديسمبر ٢٠٢٦",
+      "title": "الرجل الشايب",
+      "subtitle": "لمن كان حمام دنشواي، ١٩٠٦"
+    },
+    "files": [
+      {
+        "lang": "ar",
+        "path": "/publications/working-paper-4/ACB-WP-004-ar.pdf",
+        "pages": 22
+      },
+      {
+        "lang": "en",
+        "path": "/publications/working-paper-4/ACB-WP-004-en.pdf",
+        "pages": 21
+      }
+    ],
+    "related": [
+      {
+        "paper": "working-paper-3"
+      }
+    ]
+  },
+  {
     "slug": "working-paper-3",
     "ref": "ACB/WP/003",
     "date": "2026-12",

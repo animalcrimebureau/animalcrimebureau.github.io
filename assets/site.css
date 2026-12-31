@@ -240,6 +240,58 @@ html[dir="rtl"] .rec-no{text-align:right}
 html[lang="ar"] .pub-sum[lang="en"]{font-size:1.0625rem;line-height:1.65}
 .rel li{margin:0 0 .5rem}
 
+/* A publication read on its own page: the text, and each picture where the text speaks of it. A picture shows
+   the lines the text quotes, cut from the photograph of the whole sheet; a tap opens the sheet. */
+.byline{margin:-1rem 0 1.75rem}
+.paper-text p{margin:0 0 1.15rem}
+.paper-text .sec{margin:3.25rem 0 1rem}
+.doc{margin:2rem 0 2.5rem}
+.shot{display:block;position:relative;overflow:hidden;aspect-ratio:var(--r);background:var(--wash);cursor:zoom-in}
+.shot img{position:absolute;left:calc(var(--x) * -100%);top:calc(var(--y) * -100%);width:calc(100% / var(--w));max-width:none;height:auto}
+.shot + .shot{margin-top:.5rem}
+.doc figcaption{margin-top:.7rem;font-size:.9375rem;line-height:1.55;color:var(--ink-2);text-wrap:pretty}
+.whole{white-space:nowrap}
+.also{display:block;margin-top:.35rem}
+.src{display:block;margin-top:.35rem;font-size:.8125rem;color:var(--ink-3)}
+html[lang="ar"] .doc figcaption{font-size:1rem;line-height:1.7}
+html[lang="ar"] .src{font-size:.875rem}
+/* On the first screen: four lines of a document, then the text. */
+.top{margin:0 0 2rem}
+/* On a phone the pictures run from edge to edge, so that their words can be read. */
+@media (max-width:47.99rem){.shot{margin-inline:calc(var(--gut) * -1)}}
+.days{list-style:none;border-top:1px solid var(--line)}
+.days li{display:grid;grid-template-columns:8.5rem minmax(0,1fr);gap:.2rem 1rem;padding:.95rem 0;border-bottom:1px solid var(--line)}
+.days time{color:var(--ink-2)}
+.days p{margin:0}
+@container main (max-width:34rem){.days li{grid-template-columns:minmax(0,1fr)}}
+.srcs{margin-top:4.5rem;border-top:1px solid var(--line)}
+.srcs .sec{margin:1.75rem 0 1rem}
+.srcs h3{margin:2rem 0 .5rem;font-size:1rem}
+.srcs p{margin:0 0 .7rem;font-size:.9375rem;line-height:1.6;color:var(--ink-2);overflow-wrap:anywhere}
+html[lang="ar"] .srcs p{line-height:1.75}
+/* Where each quotation is found, folded under the sources. */
+.notes{margin-top:2rem;border-block:1px solid var(--line);font-size:.9375rem}
+.notes summary{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.9rem 0;cursor:pointer;list-style:none;font-size:1rem;font-weight:500;-webkit-tap-highlight-color:transparent}
+.notes summary::-webkit-details-marker{display:none}
+.notes[open] summary .chev{transform:rotate(180deg)}
+.notes p{margin:0 0 .5rem!important;color:var(--ink-2)}
+.notes h4{margin:1.5rem 0 .5rem;font-size:.9375rem}
+.notes li{margin:0 0 .55rem;line-height:1.5;overflow-wrap:anywhere}
+.notes ul:last-child{padding-bottom:1rem}
+.np{display:block;color:var(--ink-2);font-size:.875rem}
+html[lang="ar"] .notes li{line-height:1.7}
+html[lang="ar"] .np{font-size:.9375rem}
+.paper .pub-more{margin:2.5rem 0 0}
+.paper-text .sec,.doc{scroll-margin-top:1.25rem}
+/* The whole sheet, over the page. The first tap shows all of it; the next brings it up to be read. */
+.sheet{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--paper);color:var(--ink);overflow:auto;overscroll-behavior:contain}
+.sheet::backdrop{background:var(--paper)}
+.sheet button{position:fixed;inset-block-start:max(.6rem,env(safe-area-inset-top,0px));inset-inline-end:max(.6rem,env(safe-area-inset-right,0px));z-index:1;padding:.55rem 1rem;border:1px solid var(--ink);background:var(--paper);font-size:.9375rem;line-height:1.2;cursor:pointer}
+.sheet div{min-height:100%;display:flex;align-items:center;justify-content:center}
+.sheet img{width:auto;height:auto;max-width:100%;max-height:100vh;max-height:100dvh;margin:auto;cursor:zoom-in}
+.sheet.near div{display:block;width:max-content}
+.sheet.near img{max-width:none;max-height:none;width:max(min(100vw,81.25rem),56rem);cursor:zoom-out}
+
 /* About and the pages without a section */
 .lead{font-size:1.25rem;line-height:1.5}
 .about-body .lead{margin-bottom:1.25rem}
@@ -398,7 +450,7 @@ html[lang="ar"] .dashes li::before,html[lang="ar"] .std li::before{top:.93em}
   .mark-img{width:15mm}
   .mark-name{font-size:12pt}
   .mark-tag{max-width:none;font-size:9pt}
-  .corr-fold::details-content{content-visibility:visible;display:block}
+  .corr-fold::details-content,.notes::details-content{content-visibility:visible;display:block}
   .xr-pick,.xr-code,.xr summary .chev{display:none!important}
   .xr-cmp{display:block!important}
   .xr{break-inside:avoid}
@@ -411,6 +463,8 @@ html[lang="ar"] .dashes li::before,html[lang="ar"] .std li::before{top:.93em}
   .after a[href^="http"]::after,.pub-page a[href^="http"]::after,.fields a[href^="http"]::after,.ask a[href^="http"]::after{content:" (" attr(href) ")";font-size:.85em;color:var(--ink-2);overflow-wrap:anywhere}
   .btn{padding:0;background:none;color:var(--ink);border:0;flex-wrap:wrap}
   .btn svg{display:none}
+  .whole{display:none}
+  .doc,.days li{break-inside:avoid}
   .js .picker{display:block}
   .pp{display:block!important}
   .js .pk,.js .pk[aria-expanded="true"]{background:none;border-inline-start-color:transparent;padding-inline:0}

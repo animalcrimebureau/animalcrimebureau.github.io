@@ -104,6 +104,15 @@ post's image to, and its text stays clear of what Substack's link previews cut
 off. Upload it in the post's settings as its social preview image; it is not
 shown in the post itself.
 
+**Publish a text with its pictures on its own page.** A publication with
+`"onPage": true` is read on its page rather than from a PDF: its text is
+`src/fragments/<slug>.en.html` and `src/fragments/<slug>.ar.html`, and the PDF
+editions under `files` follow it, for citing. Its pictures are in
+`publications/<slug>/img/`, one file for each photograph: the page shows the
+lines the text quotes, cut by `--x`, `--y`, `--w` and `--h` from the same file,
+and a tap opens the whole sheet. Before a photograph is added, remove its
+metadata, and put on it the name of the archive that holds the document.
+
 **Give a publication its summary.** If a publication has a Summary or
 Abstract section of its own, copy it into `summary` under `en` in
 `src/data/publications.json`, one paragraph per item, word for word, leaving out
